@@ -7,696 +7,491 @@
 <title>Popcorn Plus</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#101010; --panel:#1c1c1c; --red:#e50914;
-  --muted:#aaa; --white:#fff;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0; background:var(--bg); color:var(--white);
-  font-family:Arial,Helvetica,sans-serif;
-}
-button,input,textarea,select { font:inherit; }
-button { cursor:pointer; }
-header {
-  position:sticky; top:0; z-index:10;
-  display:flex; align-items:center; justify-content:space-between;
-  gap:15px; padding:16px 5%;
-  background:rgba(10,10,10,.96);
-}
-.logo { color:var(--red); font-size:27px; font-weight:900; }
-nav { display:flex; gap:15px; align-items:center; flex-wrap:wrap; }
-nav button,.secondary {
-  background:transparent; border:0; color:white;
-}
-nav button:hover { color:var(--red); }
-.search {
-  width:min(240px,38vw); padding:10px; border-radius:5px;
-  border:1px solid #555; background:#222; color:white;
-}
-.primary {
-  background:var(--red); color:white; border:0;
-  border-radius:5px; padding:11px 17px; font-weight:bold;
-}
-.primary:hover { background:#bd0710; }
-.secondary {
-  border:1px solid #888; border-radius:5px; padding:10px 15px;
-}
-main { min-height:70vh; }
-.hero {
-  min-height:440px; display:flex; align-items:end;
-  padding:55px 6%;
-  background:
-    linear-gradient(0deg,#101010 2%,rgba(0,0,0,.25) 75%),
-    linear-gradient(90deg,rgba(0,0,0,.9),transparent),
-    #333;
-  background-size:cover; background-position:center;
-}
-.hero-content { max-width:560px; }
-.hero h1 { font-size:clamp(34px,6vw,65px); margin:0 0 12px; }
-.hero p { color:#ddd; line-height:1.5; }
-.hero-tag { color:#ffb000; font-weight:bold; }
-.section { padding:12px 5% 22px; }
-.section h2 { font-size:22px; margin-bottom:13px; }
-.movie-row {
-  display:flex; gap:13px; overflow-x:auto; padding:3px 2px 15px;
-}
-.movie-card {
-  flex:0 0 155px; cursor:pointer; transition:transform .2s;
-}
-.movie-card:hover { transform:scale(1.05); }
-.poster {
-  width:100%; aspect-ratio:2/3; object-fit:cover;
-  background:#292929; border-radius:6px;
-}
-.movie-card h3 { font-size:14px; margin:7px 0 3px; }
-.movie-card small { color:var(--muted); }
-.empty { color:var(--muted); padding:15px 0; }
-.genre-title { color:#ddd; }
-footer { padding:35px 5%; color:#777; text-align:center; }
-.hidden { display:none !important; }
-
-.modal {
-  display:none; position:fixed; inset:0; z-index:30;
-  background:rgba(0,0,0,.88); overflow:auto; padding:20px;
-}
-.modal.open { display:flex; align-items:center; justify-content:center; }
-.modal-box {
-  background:#1c1c1c; width:min(650px,100%);
-  padding:24px; border-radius:10px; max-height:92vh; overflow:auto;
-}
-.modal-box h2 { margin-top:0; }
-.field { margin:13px 0; }
-.field label { display:block; margin-bottom:6px; color:#ddd; }
-.field input,.field textarea,.field select {
-  width:100%; padding:12px; color:white; background:#292929;
-  border:1px solid #555; border-radius:5px;
-}
-.field textarea { min-height:75px; resize:vertical; }
-.form-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:15px; }
-.status { color:#ffcf70; min-height:22px; margin-top:10px; }
-.dashboard { padding:25px 5%; }
-.stats {
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-  gap:12px; margin:20px 0;
-}
-.stat { background:#222; border-radius:8px; padding:18px; }
-.stat strong { display:block; font-size:28px; color:var(--red); }
-.admin-list { display:grid; gap:10px; }
-.admin-item {
-  display:flex; align-items:center; gap:12px;
-  background:#222; padding:10px; border-radius:7px;
-}
-.admin-item img { width:55px; height:78px; object-fit:cover; border-radius:4px; }
-.admin-item .details { flex:1; min-width:0; }
-.admin-item .details strong { display:block; }
-.admin-item .details small { color:#aaa; }
-.admin-item button { margin:3px; }
-.player-modal { background:rgba(0,0,0,.97); }
-.player-box { width:min(1100px,100%); }
-.player-box video {
-  width:100%; max-height:75vh; background:black;
-}
-.player-top {
-  display:flex; justify-content:space-between; align-items:center;
-  gap:12px; margin-bottom:12px;
-}
-.player-top h2 { margin:0; }
-@media(max-width:600px) {
-  header { padding:13px 4%; flex-wrap:wrap; }
-  .logo { font-size:23px; }
-  nav { gap:10px; }
-  .hero { min-height:370px; padding:35px 5%; }
-  .movie-card { flex-basis:125px; }
-  .admin-item { flex-wrap:wrap; }
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{height:68px;background:#080808;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:bold;color:#f5bd35}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:5px;padding:10px 15px;font-weight:bold}
+.primary{background:#f5bd35;color:#111}
+.secondary{background:#333;color:white}
+.danger{background:#b83232;color:white}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #444;border-radius:5px;background:#202020;color:white}
+textarea{min-height:75px}
+.hero{min-height:390px;padding:65px 6%;display:flex;align-items:center;background:linear-gradient(90deg,#111 5%,#111c 45%,transparent),linear-gradient(0deg,#101010,transparent 60%),#292929; background-size:cover;background-position:center}
+.hero-content{max-width:520px}
+.hero h1{font-size:42px;margin:8px 0}
+.hero p{line-height:1.6}
+.section{padding:20px 5%}
+.section h2{margin-bottom:15px}
+.movie-row{display:flex;gap:14px;overflow-x:auto;padding:5px 0 18px}
+.movie{flex:0 0 155px;cursor:pointer;transition:.2s}
+.movie:hover{transform:scale(1.04)}
+.movie img{width:100%;height:220px;object-fit:cover;border-radius:7px;background:#333}
+.movie-name{font-weight:bold;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movie small{color:#aaa}
+#search{max-width:260px}
+.filters{padding:10px 5%;display:flex;gap:10px;flex-wrap:wrap}
+.filters button{background:#292929;color:white}
+.filters button.active{background:#f5bd35;color:#111}
+.panel{background:#1b1b1b;margin:22px auto;padding:22px;border-radius:10px;width:90%;max-width:1000px}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#292929;padding:18px;border-radius:8px}
+.stat strong{font-size:28px;display:block;color:#f5bd35}
+.movie-editor{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.movie-editor .wide{grid-column:1/-1}
+#playerOverlay{position:fixed;inset:0;background:#000e;z-index:30;display:flex;align-items:center;justify-content:center;padding:15px}
+.player-box{width:min(100%,1000px);background:#151515;padding:15px;border-radius:8px}
+video{width:100%;max-height:70vh;background:black}
+.player-controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+#status{padding:12px;color:#f5bd35}
+footer{text-align:center;padding:30px;color:#888}
+@media(max-width:650px){
+ header{padding:0 3%;height:auto;min-height:65px;gap:8px}
+ .logo{font-size:20px}
+ nav{gap:5px}
+ nav button{padding:8px;font-size:12px}
+ .hero{min-height:330px;padding:35px 6%}
+ .hero h1{font-size:32px}
+ .movie{flex-basis:125px}
+ .movie img{height:180px}
+ .movie-editor{grid-template-columns:1fr}
+ .movie-editor .wide{grid-column:auto}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">🍿 POPCORN PLUS</div>
-  <nav>
-    <button onclick="goHome()">Home</button>
-    <button onclick="openLogin()">Owner Login</button>
-    <button id="dashboardNav" class="hidden" onclick="showDashboard()">Dashboard</button>
-    <input class="search" id="searchInput" placeholder="Search movies..." oninput="renderMovies()">
-  </nav>
+ <div class="logo">🍿 POPCORN PLUS</div>
+ <nav>
+  <button class="secondary" onclick="showHome()">Home</button>
+  <button class="secondary" onclick="showDashboard()">Owner</button>
+  <button class="secondary" id="loginButton" onclick="showLogin()">Sign In</button>
+  <button class="secondary hidden" id="logoutButton" onclick="logout()">Sign Out</button>
+ </nav>
 </header>
 
-<main id="homePage">
-  <section class="hero" id="hero">
-    <div class="hero-content">
-      <div class="hero-tag">POPCORN PLUS FEATURED</div>
-      <h1 id="heroTitle">Welcome to Popcorn Plus</h1>
-      <p id="heroDescription">Find your next favorite movie.</p>
-      <button class="primary" id="heroPlay" onclick="playFeatured()">▶ Play Movie</button>
-    </div>
-  </section>
+<main id="home">
+ <section class="hero" id="hero">
+  <div class="hero-content">
+   <p>WELCOME TO POPCORN PLUS</p>
+   <h1 id="heroTitle">Your next movie night starts here.</h1>
+   <p id="heroDescription">Discover movies and enjoy watching.</p>
+   <button class="primary" id="heroPlay" onclick="playFeatured()">▶ Play Movie</button>
+  </div>
+ </section>
 
-  <section class="section">
-    <h2>▶ Continue Watching</h2>
-    <div class="movie-row" id="continueRow"></div>
-  </section>
+ <div class="filters">
+  <input id="search" placeholder="Search movies..." oninput="renderHome()">
+  <button class="active" onclick="setGenre('All',this)">All</button>
+  <button onclick="setGenre('Action',this)">Action</button>
+  <button onclick="setGenre('Comedy',this)">Comedy</button>
+  <button onclick="setGenre('Animation',this)">Animation</button>
+  <button onclick="setGenre('Horror',this)">Horror</button>
+  <button onclick="setGenre('Adventure',this)">Adventure</button>
+  <button onclick="setGenre('Drama',this)">Drama</button>
+ </div>
 
-  <section class="section">
-    <h2>🔥 Trending Movies</h2>
-    <div class="movie-row" id="trendingRow"></div>
-  </section>
+ <section class="section" id="continueSection">
+  <h2>▶ Continue Watching</h2>
+  <div class="movie-row" id="continueRow"></div>
+ </section>
 
-  <section class="section">
-    <h2>✨ Recently Added</h2>
-    <div class="movie-row" id="recentRow"></div>
-  </section>
+ <section class="section">
+  <h2>🔥 Trending Movies</h2>
+  <div class="movie-row" id="trendingRow"></div>
+ </section>
 
-  <div id="genreSections"></div>
+ <section class="section">
+  <h2>✨ Recently Added</h2>
+  <div class="movie-row" id="recentRow"></div>
+ </section>
 
-  <section class="section">
-    <h2>🎬 All Movies</h2>
-    <div class="movie-row" id="allRow"></div>
-  </section>
+ <div id="genreSections"></div>
+ <div id="status"></div>
 </main>
 
-<main id="dashboardPage" class="hidden">
-  <section class="dashboard">
-    <h1>🎬 Owner Dashboard</h1>
-    <p>Manage your Popcorn Plus movie collection.</p>
+<section id="loginPanel" class="panel hidden">
+ <h2>Owner Sign In</h2>
+ <label>Email</label>
+ <input id="email" type="email" placeholder="Owner email">
+ <label>Password</label>
+ <input id="password" type="password" placeholder="Password">
+ <button class="primary" onclick="login()">Sign In</button>
+ <button class="secondary" onclick="showHome()">Cancel</button>
+ <p id="loginStatus"></p>
+</section>
 
-    <div class="stats">
-      <div class="stat">Total Movies<strong id="totalMovies">0</strong></div>
-      <div class="stat">Genres<strong id="totalGenres">0</strong></div>
-      <div class="stat">Local Plays<strong id="totalPlays">0</strong></div>
-    </div>
+<section id="dashboard" class="panel hidden">
+ <h1>🎬 Owner Dashboard</h1>
+ <p>Manage your Popcorn Plus movie collection.</p>
 
-    <button class="primary" onclick="newMovie()">＋ Add Movie</button>
-    <button class="secondary" onclick="goHome()">Back to Home</button>
+ <div class="stats">
+  <div class="stat"><strong id="totalCount">0</strong>Total Movies</div>
+  <div class="stat"><strong id="animationCount">0</strong>Animated</div>
+  <div class="stat"><strong id="genreCount">0</strong>Genres</div>
+ </div>
 
-    <h2 style="margin-top:30px">Your Movies</h2>
-    <div class="admin-list" id="adminList"></div>
-  </section>
-</main>
-
-<footer>Popcorn Plus • Your movie night starts here 🍿</footer>
-
-<!-- Login window -->
-<div class="modal" id="loginModal">
-  <div class="modal-box">
-    <h2>Owner Login</h2>
-    <div class="field">
-      <label>Email</label>
-      <input id="loginEmail" type="email" autocomplete="username" placeholder="Your owner email">
-    </div>
-    <div class="field">
-      <label>Password</label>
-      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
-    </div>
-    <div class="form-actions">
-      <button class="primary" onclick="login()">Log In</button>
-      <button class="secondary" onclick="closeModal('loginModal')">Cancel</button>
-    </div>
-    <div class="status" id="loginStatus"></div>
+ <h2 id="formTitle">Add a Movie</h2>
+ <div class="movie-editor">
+  <div>
+   <label>Movie Title</label>
+   <input id="movieTitle" placeholder="Movie title">
   </div>
+  <div>
+   <label>Genre</label>
+   <select id="movieGenre">
+    <option>Action</option><option>Comedy</option>
+    <option>Animation</option><option>Horror</option>
+    <option>Adventure</option><option>Drama</option>
+    <option>Family</option><option>Other</option>
+   </select>
+  </div>
+  <div class="wide">
+   <label>Description</label>
+   <textarea id="movieDescription" placeholder="Movie description"></textarea>
+  </div>
+  <div class="wide">
+   <label>Poster Image HTTPS URL</label>
+   <input id="posterUrl" type="url" placeholder="https://example.com/poster.jpg">
+  </div>
+  <div class="wide">
+   <label>Video Direct Link HTTPS URL</label>
+   <input id="videoUrl" type="url" placeholder="https://example.com/movie.mp4">
+  </div>
+ </div>
+ <button class="primary" onclick="saveMovie()">Save Movie</button>
+ <button class="secondary hidden" id="cancelEdit" onclick="cancelEditing()">Cancel Edit</button>
+ <p id="saveStatus"></p>
+
+ <h2>Manage Movies</h2>
+ <div id="manageList"></div>
+</section>
+
+<div id="playerOverlay" class="hidden">
+ <div class="player-box">
+  <h2 id="playerTitle">Movie</h2>
+  <video id="videoPlayer" controls playsinline></video>
+  <div class="player-controls">
+   <button class="secondary" onclick="closePlayer()">Close</button>
+   <button class="primary" onclick="fullscreen()">⛶ Fullscreen</button>
+  </div>
+ </div>
 </div>
 
-<!-- Add/edit movie window -->
-<div class="modal" id="movieModal">
-  <div class="modal-box">
-    <h2 id="movieFormTitle">Add Movie</h2>
-    <form id="movieForm">
-      <div class="field">
-        <label>Movie Title</label>
-        <input id="movieTitle" required maxlength="150">
-      </div>
-      <div class="field">
-        <label>Description</label>
-        <textarea id="movieDescription"></textarea>
-      </div>
-      <div class="field">
-        <label>Genre</label>
-        <select id="movieGenre">
-          <option>Action</option>
-          <option>Adventure</option>
-          <option>Animation</option>
-          <option>Comedy</option>
-          <option>Documentary</option>
-          <option>Drama</option>
-          <option>Family</option>
-          <option>Fantasy</option>
-          <option>Horror</option>
-          <option>Romance</option>
-          <option>Science Fiction</option>
-          <option>Thriller</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Movie Poster HTTPS Link</label>
-        <input id="moviePoster" type="url" placeholder="https://example.com/poster.jpg">
-      </div>
-      <div class="field">
-        <label>Video Direct HTTPS Link</label>
-        <input id="movieVideo" type="url" required placeholder="https://example.com/movie.mp4">
-      </div>
-      <div class="form-actions">
-        <button class="primary" type="submit" id="saveMovieButton">Save Movie</button>
-        <button class="secondary" type="button" onclick="closeModal('movieModal')">Cancel</button>
-      </div>
-      <div class="status" id="movieStatus"></div>
-    </form>
-  </div>
-</div>
-
-<!-- Video player -->
-<div class="modal player-modal" id="playerModal">
-  <div class="player-box">
-    <div class="player-top">
-      <h2 id="playerTitle">Movie</h2>
-      <div>
-        <button class="secondary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
-        <button class="secondary" onclick="closePlayer()">✕ Close</button>
-      </div>
-    </div>
-    <video id="videoPlayer" controls playsinline></video>
-    <p id="playerMessage" class="status"></p>
-  </div>
-</div>
+<footer>🍿 Popcorn Plus · Your movie destination</footer>
 
 <script>
 // Keep your existing Supabase project URL and publishable key here.
 const SUPABASE_URL = "https://bxfxeyshmfzrmzzpzfem.supabase.co";
-const SUPABASE_KEY = "sb_publishable_2ilJIF5kTXGOuqhB4IsAiw_GY7j0UpZ";
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let movies = [];
-let currentSession = null;
-let editingMovieId = null;
 let featuredMovie = null;
-let activeMovie = null;
+let currentGenre = "All";
+let editingId = null;
+let currentMovie = null;
+let session = null;
 
 const $ = id => document.getElementById(id);
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  }[char]));
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-function safeHttps(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
+function safeUrl(value){
+ try{
+  const u = new URL(value);
+  return u.protocol === "https:" ? u.href : "";
+ }catch{return "";}
 }
 
-function getProgress() {
-  try { return JSON.parse(localStorage.getItem("pp_progress") || "{}"); }
-  catch { return {}; }
-}
-function setProgress(data) {
-  localStorage.setItem("pp_progress", JSON.stringify(data));
-}
-function getPlayCounts() {
-  try { return JSON.parse(localStorage.getItem("pp_plays") || "{}"); }
-  catch { return {}; }
-}
-function movieKey(movie) {
-  return String(movie.id ?? movie.title);
+function getProgress(){
+ try{return JSON.parse(localStorage.getItem("pp_progress")||"{}")}
+ catch{return {}}
 }
 
-function openModal(id) { $(id).classList.add("open"); }
-function closeModal(id) { $(id).classList.remove("open"); }
-function openLogin() {
-  $("loginStatus").textContent = "";
-  openModal("loginModal");
-}
-function goHome() {
-  $("dashboardPage").classList.add("hidden");
-  $("homePage").classList.remove("hidden");
-  window.scrollTo(0,0);
-}
-function showDashboard() {
-  if (!currentSession) return openLogin();
-  $("homePage").classList.add("hidden");
-  $("dashboardPage").classList.remove("hidden");
-  renderDashboard();
-  window.scrollTo(0,0);
+function saveProgress(movie,time,duration){
+ if(!movie || !movie.id || !duration) return;
+ const data = getProgress();
+ if(time >= duration-10 || time < 5){
+  delete data[movie.id];
+ }else{
+  data[movie.id] = {time,duration};
+ }
+ localStorage.setItem("pp_progress",JSON.stringify(data));
 }
 
-async function loadMovies() {
-  $("allRow").innerHTML = '<p class="empty">Loading movies...</p>';
-  const { data, error } = await db
-    .from("movies")
-    .select("*")
-    .order("created_at", { ascending:false });
-
-  if (error) {
-    $("allRow").innerHTML = '<p class="empty">Could not load movies. Check your Supabase connection and table permissions.</p>';
-    console.error(error);
-    return;
-  }
-
-  movies = data || [];
-  renderEverything();
+function movieCard(movie){
+ const poster = safeUrl(movie.poster_url) || "";
+ const title = escapeHTML(movie.title);
+ const genre = escapeHTML(movie.genre || "Other");
+ return `
+ <div class="movie" onclick="playMovie('${String(movie.id).replace(/'/g,"")}')">
+  <img src="${escapeHTML(poster)}" alt="${title} poster"
+   onerror="this.style.background='#333';this.removeAttribute('src')">
+  <div class="movie-name">${title}</div>
+  <small>${genre}</small>
+ </div>`;
 }
 
-function movieCard(movie) {
-  const poster = safeHttps(movie.poster_url);
-  const id = escapeHTML(movieKey(movie));
-  return `
-    <article class="movie-card" data-play="${id}">
-      <img class="poster" src="${escapeHTML(poster || "https://placehold.co/300x450/222/fff?text=Popcorn+Plus")}"
-        alt="${escapeHTML(movie.title)} poster" loading="lazy">
-      <h3>${escapeHTML(movie.title)}</h3>
-      <small>${escapeHTML(movie.genre || "Movie")}</small>
-    </article>`;
-}
+function renderHome(){
+ const query = $("search").value.toLowerCase().trim();
+ let filtered = movies.filter(m=>{
+  const matchesQuery = (m.title+" "+(m.description||"")+" "+(m.genre||"")).toLowerCase().includes(query);
+  const matchesGenre = currentGenre==="All" || (m.genre||"").toLowerCase()===currentGenre.toLowerCase();
+  return matchesQuery && matchesGenre;
+ });
 
-function renderRow(elementId, list, emptyMessage) {
-  const area = $(elementId);
-  area.innerHTML = list.length
-    ? list.map(movieCard).join("")
-    : `<p class="empty">${emptyMessage}</p>`;
-}
+ const progress = getProgress();
+ const continueMovies = movies.filter(m=>progress[m.id] && progress[m.id].time>0);
 
-function renderEverything() {
-  renderHero();
-  renderContinue();
-  renderMovies();
-  renderDashboard();
-}
+ $("continueSection").classList.toggle("hidden",continueMovies.length===0 || query!=="" || currentGenre!=="All");
+ $("continueRow").innerHTML = continueMovies.map(movieCard).join("");
 
-function renderHero() {
-  featuredMovie = movies[0] || null;
-  if (!featuredMovie) {
-    $("heroTitle").textContent = "Welcome to Popcorn Plus";
-    $("heroDescription").textContent = "Add movies to start your collection.";
-    $("hero").style.backgroundImage = "";
-    $("heroPlay").disabled = true;
-    return;
-  }
+ $("trendingRow").innerHTML = [...filtered].reverse().slice(0,12).map(movieCard).join("");
+ $("recentRow").innerHTML = filtered.slice(0,12).map(movieCard).join("");
 
+ const genres = [...new Set(movies.map(m=>m.genre).filter(Boolean))];
+ $("genreSections").innerHTML = genres.filter(g=>currentGenre==="All" || currentGenre===g).map(g=>`
+  <section class="section">
+   <h2>${escapeHTML(g)} Movies</h2>
+   <div class="movie-row">${filtered.filter(m=>m.genre===g).map(movieCard).join("")}</div>
+  </section>`).join("");
+
+ featuredMovie = filtered[0] || movies[0] || null;
+ if(featuredMovie){
   $("heroTitle").textContent = featuredMovie.title;
-  $("heroDescription").textContent = featuredMovie.description || "Ready for movie night?";
-  const poster = safeHttps(featuredMovie.poster_url);
-  $("hero").style.backgroundImage = poster
-    ? `linear-gradient(0deg,#101010 2%,rgba(0,0,0,.25) 75%),linear-gradient(90deg,rgba(0,0,0,.9),transparent),url("${poster}")`
-    : "";
-  $("heroPlay").disabled = false;
+  $("heroDescription").textContent = featuredMovie.description || "Watch now on Popcorn Plus.";
+  $("hero").style.backgroundImage =
+   `linear-gradient(90deg,#111 5%,#111c 45%,transparent),linear-gradient(0deg,#101010,transparent 60%),url("${safeUrl(featuredMovie.poster_url)}")`;
+  $("heroPlay").classList.remove("hidden");
+ }else{
+  $("heroTitle").textContent = "Your next movie night starts here.";
+  $("heroDescription").textContent = "Add movies to your collection to get started.";
+  $("hero").style.backgroundImage = "";
+  $("heroPlay").classList.add("hidden");
+ }
 }
 
-function playFeatured() {
-  if (featuredMovie) playMovie(featuredMovie);
+function setGenre(genre,button){
+ currentGenre = genre;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderHome();
 }
 
-function renderContinue() {
-  const progress = getProgress();
-  const list = movies.filter(movie => {
-    const item = progress[movieKey(movie)];
-    return item && item.time > 5 && (!item.duration || item.time < item.duration - 10);
-  });
-  renderRow("continueRow", list, "Movies you start watching will appear here.");
+async function loadMovies(){
+ $("status").textContent = "Loading movies...";
+ const {data,error} = await db.from("movies").select("*").order("created_at",{ascending:false});
+ if(error){
+  $("status").textContent = "Could not load movies: "+error.message;
+  return;
+ }
+ movies = data || [];
+ $("status").textContent = movies.length ? "" : "No movies yet. Check back soon!";
+ renderHome();
+ if(session) renderDashboard();
 }
 
-function renderMovies() {
-  const query = $("searchInput").value.trim().toLowerCase();
-  const filtered = movies.filter(movie =>
-    `${movie.title} ${movie.description || ""} ${movie.genre || ""}`.toLowerCase().includes(query)
-  );
-
-  const plays = getPlayCounts();
-  const trending = [...filtered].sort((a,b) =>
-    (plays[movieKey(b)] || 0) - (plays[movieKey(a)] || 0)
-  );
-  const recent = [...filtered];
-
-  renderRow("trendingRow", trending, "Your trending movies will appear here.");
-  renderRow("recentRow", recent, "New movies will appear here.");
-  renderRow("allRow", filtered, "No movies found. Add some movies from the Owner Dashboard.");
-
-  const genres = [...new Set(filtered.map(m => m.genre).filter(Boolean))];
-  $("genreSections").innerHTML = genres.map(genre => {
-    const list = filtered.filter(m => m.genre === genre);
-    return `<section class="section">
-      <h2 class="genre-title">${escapeHTML(genre)} Movies</h2>
-      <div class="movie-row">${list.map(movieCard).join("")}</div>
-    </section>`;
-  }).join("");
+function playFeatured(){
+ if(featuredMovie) playMovie(featuredMovie.id);
 }
 
-function renderDashboard() {
-  if (!currentSession) return;
-  const genres = new Set(movies.map(m => m.genre).filter(Boolean));
-  const plays = getPlayCounts();
-  $("totalMovies").textContent = movies.length;
-  $("totalGenres").textContent = genres.size;
-  $("totalPlays").textContent = Object.values(plays).reduce((sum,n) => sum + Number(n || 0),0);
-
-  $("adminList").innerHTML = movies.length ? movies.map(movie => `
-    <div class="admin-item">
-      <img src="${escapeHTML(safeHttps(movie.poster_url) || "https://placehold.co/100x150/222/fff?text=Movie")}" alt="">
-      <div class="details">
-        <strong>${escapeHTML(movie.title)}</strong>
-        <small>${escapeHTML(movie.genre || "No genre")}</small>
-      </div>
-      <button class="secondary" data-edit="${escapeHTML(movieKey(movie))}">Edit</button>
-      <button class="secondary" data-delete="${escapeHTML(movieKey(movie))}">Delete</button>
-    </div>
-  `).join("") : '<p class="empty">No movies yet. Add your first movie!</p>';
-}
-
-function newMovie() {
-  if (!currentSession) return openLogin();
-  editingMovieId = null;
-  $("movieForm").reset();
-  $("movieFormTitle").textContent = "Add Movie";
-  $("saveMovieButton").textContent = "Save Movie";
-  $("movieStatus").textContent = "";
-  openModal("movieModal");
-}
-
-function editMovie(movie) {
-  editingMovieId = movie.id;
-  $("movieFormTitle").textContent = "Edit Movie";
-  $("saveMovieButton").textContent = "Save Changes";
-  $("movieTitle").value = movie.title || "";
-  $("movieDescription").value = movie.description || "";
-  $("movieGenre").value = movie.genre || "Other";
-  $("moviePoster").value = movie.poster_url || "";
-  $("movieVideo").value = movie.video_url || "";
-  $("movieStatus").textContent = "";
-  openModal("movieModal");
-}
-
-$("movieForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!currentSession) {
-    $("movieStatus").textContent = "Please log in first.";
-    return;
+function playMovie(id){
+ const movie = movies.find(m=>String(m.id)===String(id));
+ if(!movie) return;
+ const url = safeUrl(movie.video_url);
+ if(!url){alert("This movie does not have a valid HTTPS video link.");return}
+ currentMovie = movie;
+ $("playerTitle").textContent = movie.title;
+ $("videoPlayer").src = url;
+ $("playerOverlay").classList.remove("hidden");
+ const player = $("videoPlayer");
+ player.onloadedmetadata = ()=>{
+  const saved = getProgress()[movie.id];
+  if(saved && saved.time < player.duration-10){
+   player.currentTime = saved.time;
   }
-
-  const title = $("movieTitle").value.trim();
-  const video = safeHttps($("movieVideo").value.trim());
-  const posterInput = $("moviePoster").value.trim();
-  const poster = posterInput ? safeHttps(posterInput) : null;
-
-  if (!video) {
-    $("movieStatus").textContent = "Please enter a valid HTTPS video link.";
-    return;
-  }
-  if (posterInput && !poster) {
-    $("movieStatus").textContent = "Please enter a valid HTTPS poster link.";
-    return;
-  }
-
-  const record = {
-    title,
-    description:$("movieDescription").value.trim(),
-    genre:$("movieGenre").value,
-    poster_url:poster,
-    video_url:video
-  };
-
-  $("saveMovieButton").disabled = true;
-  $("movieStatus").textContent = "Saving movie...";
-
-  let result;
-  if (editingMovieId) {
-    result = await db.from("movies").update(record).eq("id", editingMovieId);
-  } else {
-    result = await db.from("movies").insert([record]);
-  }
-
-  $("saveMovieButton").disabled = false;
-
-  if (result.error) {
-    $("movieStatus").textContent = "Could not save. Check your owner permissions.";
-    console.error(result.error);
-    return;
-  }
-
-  closeModal("movieModal");
-  await loadMovies();
-});
-
-async function deleteMovie(movie) {
-  if (!currentSession) return;
-  const yes = confirm(`Delete "${movie.title}" from Popcorn Plus?`);
-  if (!yes) return;
-
-  const { error } = await db.from("movies").delete().eq("id", movie.id);
-  if (error) {
-    alert("Could not delete movie. Check your owner permissions.");
-    console.error(error);
-    return;
-  }
-  await loadMovies();
+  player.play().catch(()=>{});
+ };
+ player.ontimeupdate = ()=>saveProgress(movie,player.currentTime,player.duration);
+ player.onended = ()=>saveProgress(movie,player.duration,player.duration);
 }
 
-async function login() {
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-  $("loginStatus").textContent = "Signing in...";
-
-  const { data, error } = await db.auth.signInWithPassword({ email, password });
-  if (error) {
-    $("loginStatus").textContent = error.message;
-    return;
-  }
-
-  currentSession = data.session;
-  closeModal("loginModal");
-  updateLoginUI();
-  showDashboard();
+function closePlayer(){
+ const player = $("videoPlayer");
+ if(currentMovie) saveProgress(currentMovie,player.currentTime,player.duration);
+ player.pause();
+ player.removeAttribute("src");
+ player.load();
+ $("playerOverlay").classList.add("hidden");
+ renderHome();
 }
 
-async function logout() {
-  await db.auth.signOut();
-  currentSession = null;
-  updateLoginUI();
-  goHome();
+function fullscreen(){
+ const player = $("videoPlayer");
+ if(player.requestFullscreen) player.requestFullscreen();
+ else if(player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-function updateLoginUI() {
-  $("dashboardNav").classList.toggle("hidden", !currentSession);
+function hidePanels(){
+ $("home").classList.add("hidden");
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.add("hidden");
 }
 
-async function playMovie(movie) {
-  const videoURL = safeHttps(movie.video_url);
-  if (!videoURL) {
-    alert("This movie does not have a valid HTTPS video link.");
-    return;
-  }
-
-  activeMovie = movie;
-  $("playerTitle").textContent = movie.title;
-  $("playerMessage").textContent = "";
-  $("playerModal").classList.add("open");
-
-  const player = $("videoPlayer");
-  player.pause();
-  player.src = videoURL;
-
-  const plays = getPlayCounts();
-  plays[movieKey(movie)] = (plays[movieKey(movie)] || 0) + 1;
-  localStorage.setItem("pp_plays", JSON.stringify(plays));
-  renderDashboard();
-
-  player.onloadedmetadata = () => {
-    const saved = getProgress()[movieKey(movie)];
-    if (saved && saved.time > 5 && saved.time < player.duration - 10) {
-      player.currentTime = saved.time;
-    }
-    player.play().catch(() => {
-      $("playerMessage").textContent = "Press Play if the video does not start automatically.";
-    });
-  };
-
-  player.onerror = () => {
-    $("playerMessage").textContent = "Video could not play. Check that your link is a direct, browser-compatible video link.";
-  };
+function showHome(){
+ hidePanels();
+ $("home").classList.remove("hidden");
 }
 
-$("videoPlayer").addEventListener("timeupdate", () => {
-  const player = $("videoPlayer");
-  if (!activeMovie || !player.duration || !Number.isFinite(player.duration)) return;
-  const progress = getProgress();
-  progress[movieKey(activeMovie)] = {
-    time:player.currentTime,
-    duration:player.duration,
-    title:activeMovie.title
-  };
-  setProgress(progress);
-});
-
-$("videoPlayer").addEventListener("ended", () => {
-  if (!activeMovie) return;
-  const progress = getProgress();
-  delete progress[movieKey(activeMovie)];
-  setProgress(progress);
-  renderContinue();
-});
-
-function closePlayer() {
-  const player = $("videoPlayer");
-  player.pause();
-  player.removeAttribute("src");
-  player.load();
-  $("playerModal").classList.remove("open");
-  activeMovie = null;
-  renderContinue();
+function showLogin(){
+ hidePanels();
+ $("loginPanel").classList.remove("hidden");
 }
 
-async function toggleFullscreen() {
-  const player = $("videoPlayer");
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await player.requestFullscreen();
-  } catch {
-    $("playerMessage").textContent = "Fullscreen is not available in this browser.";
-  }
+async function login(){
+ $("loginStatus").textContent = "Signing in...";
+ const {data,error} = await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ if(error){
+  $("loginStatus").textContent = error.message;
+  return;
+ }
+ session = data.session;
+ updateAuthUI();
+ showDashboard();
 }
 
-// Click handling for movie cards and dashboard buttons.
-document.addEventListener("click", event => {
-  const card = event.target.closest("[data-play]");
-  if (card) {
-    const movie = movies.find(m => movieKey(m) === card.dataset.play);
-    if (movie) playMovie(movie);
-  }
-
-  const editButton = event.target.closest("[data-edit]");
-  if (editButton) {
-    const movie = movies.find(m => movieKey(m) === editButton.dataset.edit);
-    if (movie) editMovie(movie);
-  }
-
-  const deleteButton = event.target.closest("[data-delete]");
-  if (deleteButton) {
-    const movie = movies.find(m => movieKey(m) === deleteButton.dataset.delete);
-    if (movie) deleteMovie(movie);
-  }
-});
-
-async function initialize() {
-  const { data } = await db.auth.getSession();
-  currentSession = data.session;
-  updateLoginUI();
-
-  db.auth.onAuthStateChange((_event, session) => {
-    currentSession = session;
-    updateLoginUI();
-    if (currentSession && !$("dashboardPage").classList.contains("hidden")) {
-      renderDashboard();
-    }
-  });
-
-  await loadMovies();
+async function logout(){
+ await db.auth.signOut();
+ session = null;
+ editingId = null;
+ updateAuthUI();
+ showHome();
 }
 
-initialize();
+function updateAuthUI(){
+ $("loginButton").classList.toggle("hidden",!!session);
+ $("logoutButton").classList.toggle("hidden",!session);
+}
+
+function showDashboard(){
+ if(!session){
+  showLogin();
+  return;
+ }
+ hidePanels();
+ $("dashboard").classList.remove("hidden");
+ renderDashboard();
+}
+
+function renderDashboard(){
+ if(!session) return;
+ $("totalCount").textContent = movies.length;
+ $("animationCount").textContent = movies.filter(m=>(m.genre||"").toLowerCase()==="animation").length;
+ $("genreCount").textContent = new Set(movies.map(m=>m.genre).filter(Boolean)).size;
+
+ $("manageList").innerHTML = movies.map(m=>`
+  <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #444">
+   <img src="${escapeHTML(safeUrl(m.poster_url))}" style="width:55px;height:75px;object-fit:cover;border-radius:4px">
+   <div style="flex:1;min-width:0">
+    <strong>${escapeHTML(m.title)}</strong><br>
+    <small>${escapeHTML(m.genre||"Other")}</small>
+   </div>
+   <button class="secondary" onclick="editMovie('${String(m.id)}')">Edit</button>
+   <button class="danger" onclick="deleteMovie('${String(m.id)}')">Delete</button>
+  </div>`).join("") || "No movies have been added yet.";
+}
+
+async function saveMovie(){
+ if(!session){showLogin();return}
+ const title = $("movieTitle").value.trim();
+ const description = $("movieDescription").value.trim();
+ const genre = $("movieGenre").value;
+ const poster_url = $("posterUrl").value.trim();
+ const video_url = $("videoUrl").value.trim();
+
+ if(!title || !video_url){
+  $("saveStatus").textContent = "Please enter a movie title and video link.";
+  return;
+ }
+ if(!safeUrl(video_url) || (poster_url && !safeUrl(poster_url))){
+  $("saveStatus").textContent = "Please use valid HTTPS links.";
+  return;
+ }
+
+ $("saveStatus").textContent = "Saving...";
+ const record = {title,description,genre,poster_url,video_url};
+ let result;
+ if(editingId){
+  result = await db.from("movies").update(record).eq("id",editingId);
+ }else{
+  result = await db.from("movies").insert([record]);
+ }
+ if(result.error){
+  $("saveStatus").textContent = "Error: "+result.error.message;
+  return;
+ }
+ $("saveStatus").textContent = "Movie saved!";
+ cancelEditing();
+ await loadMovies();
+}
+
+function editMovie(id){
+ if(!session) return;
+ const m = movies.find(x=>String(x.id)===String(id));
+ if(!m) return;
+ editingId = m.id;
+ $("formTitle").textContent = "Edit Movie";
+ $("movieTitle").value = m.title || "";
+ $("movieDescription").value = m.description || "";
+ $("movieGenre").value = m.genre || "Other";
+ $("posterUrl").value = m.poster_url || "";
+ $("videoUrl").value = m.video_url || "";
+ $("cancelEdit").classList.remove("hidden");
+ window.scrollTo({top:$("dashboard").offsetTop,behavior:"smooth"});
+}
+
+function cancelEditing(){
+ editingId = null;
+ $("formTitle").textContent = "Add a Movie";
+ ["movieTitle","movieDescription","posterUrl","videoUrl"].forEach(id=>$(id).value="");
+ $("movieGenre").value = "Action";
+ $("cancelEdit").classList.add("hidden");
+}
+
+async function deleteMovie(id){
+ if(!session) return;
+ const movie = movies.find(m=>String(m.id)===String(id));
+ if(!movie || !confirm("Delete "+movie.title+"? This cannot be undone.")) return;
+ const {error} = await db.from("movies").delete().eq("id",id);
+ if(error){alert("Could not delete movie: "+error.message);return}
+ await loadMovies();
+}
+
+async function init(){
+ const {data} = await db.auth.getSession();
+ session = data.session;
+ updateAuthUI();
+ db.auth.onAuthStateChange((_event,newSession)=>{
+  session = newSession;
+  updateAuthUI();
+  if(!session && !$("dashboard").classList.contains("hidden")) showHome();
+ });
+ await loadMovies();
+}
+
+init();
 </script>
 </body>
 </html>
