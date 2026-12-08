@@ -104,10 +104,21 @@ async function checkLogin(){
 }
 
 async function loadMovies(){
-  const {data,error}=await supabaseClient
+  const area = document.getElementById("movies");
+  area.textContent = "Loading movies...";
+
+  const result = await supabaseClient
     .from("movies")
-    .select("*")
-    .order("created_at",{ascending:false});
+    .select("*");
+
+  if(result.error){
+    area.textContent = "Supabase error: " + result.error.message;
+    return;
+  }
+
+  movieList = result.data || [];
+  renderMovies();
+}
 
   if(error){
   document.getElementById("movies").textContent =
