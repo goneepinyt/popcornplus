@@ -3,57 +3,122 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Popcorn Plus</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
-header{background:#202020;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-h1{color:#e50914;margin:0}
-button{background:#e50914;color:white;border:0;padding:11px 16px;border-radius:5px;cursor:pointer;margin:4px}
-input,textarea{padding:12px;margin:6px 0;width:100%;max-width:450px;border-radius:5px;border:1px solid #555;background:#222;color:white}
-main{padding:20px}
-#movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.movie{background:#252525;padding:12px;border-radius:8px}
-video{width:100%;max-height:220px;background:black}
-#manager{display:none;background:#202020;padding:20px;margin-bottom:20px;border-radius:8px}
-.small{color:#bbb;font-size:14px}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+}
+header {
+  background: #e63946;
+  padding: 22px;
+  text-align: center;
+}
+header h1 {
+  margin: 0;
+  font-size: 36px;
+}
+nav {
+  background: #222;
+  padding: 15px;
+  text-align: center;
+}
+button {
+  background: #e63946;
+  color: white;
+  border: 0;
+  padding: 11px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 5px;
+}
+input, textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 5px;
+  border: 0;
+}
+main {
+  padding: 20px;
+  max-width: 1100px;
+  margin: auto;
+}
+#movies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.movie {
+  background: #252525;
+  padding: 15px;
+  border-radius: 10px;
+}
+video {
+  width: 100%;
+  border-radius: 7px;
+  background: black;
+}
+#manager {
+  display: none;
+  background: #252525;
+  padding: 20px;
+  margin: 25px 0;
+  border-radius: 10px;
+}
+#status {
+  color: #ffd166;
+  padding: 10px 0;
+}
 </style>
 </head>
+
 <body>
 
 <header>
   <h1>🍿 Popcorn Plus</h1>
-  <button onclick="showLogin()">Owner Login</button>
+  <p>Your movie corner</p>
 </header>
 
+<nav>
+  <button onclick="showManager()">Owner Login</button>
+  <button onclick="loadMovies()">Refresh Movies</button>
+</nav>
+
 <main>
-  <h2>Watch Movies</h2>
-  <input id="search" placeholder="Search movies..." oninput="renderMovies()">
+  <h2>🎬 Movies</h2>
+  <p id="status">Loading movies...</p>
+  <div id="movies"></div>
 
   <section id="manager">
-    <h2>Owner Movie Manager</h2>
-    <p id="ownerStatus">Owner tools</p>
-    <input id="title" placeholder="Movie title">
-    <textarea id="description" placeholder="Movie description"></textarea>
-    <label>Choose a movie video file:</label>
-    <input id="videoFile" type="file" accept="video/*">
-    <button onclick="uploadMovie()">Upload Movie</button>
-    <button onclick="logout()">Log Out</button>
-    <p id="uploadStatus" class="small"></p>
-  </section>
+    <h2>🔒 Owner Movie Manager</h2>
 
-  <section id="login" style="display:none">
-    <h2>Owner Login</h2>
-    <input id="email" type="email" placeholder="Owner email">
-    <input id="password" type="password" placeholder="Password">
-    <button onclick="login()">Sign In</button>
-    <button onclick="document.getElementById('login').style.display='none'">Cancel</button>
-    <p id="loginStatus"></p>
-  </section>
+    <div id="loginArea">
+      <input id="email" type="email" placeholder="Owner email">
+      <input id="password" type="password" placeholder="Password">
+      <button onclick="login()">Log In</button>
+    </div>
 
-  <section id="movies"></section>
+    <div id="uploadArea" style="display:none">
+      <p>You are logged in.</p>
+      <button onclick="logout()">Log Out</button>
+
+      <h3>Upload a Movie</h3>
+      <input id="movieTitle" placeholder="Movie title">
+      <textarea id="movieDescription" placeholder="Movie description"></textarea>
+      <input id="movieFile" type="file" accept="video/*">
+      <button onclick="uploadMovie()">Upload Movie</button>
+      <p id="uploadStatus"></p>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -65,177 +130,149 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-let movieList = [];
+async function loadMovies() {
+  const area = document.getElementById("movies");
+  const status = document.getElementById("status");
 
-function showLogin(){
-  document.getElementById("login").style.display="block";
+  area.innerHTML = "";
+  status.textContent = "Loading movies...";
+
+  const { data, error } = await supabaseClient
+    .from("movies")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    status.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    status.textContent = "No movies yet.";
+    return;
+  }
+
+  status.textContent = "";
+
+  data.forEach(movie => {
+    const card = document.createElement("div");
+    card.className = "movie";
+
+    const title = document.createElement("h3");
+    title.textContent = movie.title || "Untitled";
+
+    const description = document.createElement("p");
+    description.textContent = movie.description || "";
+
+    const player = document.createElement("video");
+    player.controls = true;
+    player.preload = "metadata";
+    player.src = movie.video_url;
+
+    card.appendChild(title);
+    card.appendChild(description);
+    card.appendChild(player);
+    area.appendChild(card);
+  });
 }
 
-async function login(){
-  const email=document.getElementById("email").value;
-  const password=document.getElementById("password").value;
-  const status=document.getElementById("loginStatus");
+function showManager() {
+  document.getElementById("manager").style.display = "block";
+}
 
-  const {error}=await supabaseClient.auth.signInWithPassword({
-    email,password
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
   });
 
-  if(error){
-    status.textContent=error.message;
+  if (error) {
+    alert("Login error: " + error.message);
     return;
   }
 
-  document.getElementById("login").style.display="none";
-  document.getElementById("manager").style.display="block";
-  status.textContent="";
+  checkLogin();
 }
 
-async function logout(){
+async function logout() {
   await supabaseClient.auth.signOut();
-  document.getElementById("manager").style.display="none";
+  checkLogin();
 }
 
-async function checkLogin(){
-  const {data}=await supabaseClient.auth.getSession();
-  if(data.session){
-    document.getElementById("manager").style.display="block";
+async function checkLogin() {
+  const { data } = await supabaseClient.auth.getSession();
+  const loggedIn = !!data.session;
+
+  document.getElementById("loginArea").style.display =
+    loggedIn ? "none" : "block";
+
+  document.getElementById("uploadArea").style.display =
+    loggedIn ? "block" : "none";
+}
+
+async function uploadMovie() {
+  const title = document.getElementById("movieTitle").value.trim();
+  const description = document.getElementById("movieDescription").value.trim();
+  const file = document.getElementById("movieFile").files[0];
+  const status = document.getElementById("uploadStatus");
+
+  if (!title || !file) {
+    status.textContent = "Enter a title and choose a video.";
+    return;
   }
-}
 
-async function loadMovies(){
-  const area = document.getElementById("movies");
-  area.textContent = "Loading movies...";
-  const result = await supabaseClient
+  status.textContent = "Uploading...";
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) {
+    status.textContent = "Please log in first.";
+    return;
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const filePath = Date.now() + "-" + safeName;
+
+  const { error: storageError } = await supabaseClient.storage
     .from("movies")
-    .select("*");
+    .upload(filePath, file);
 
-  if(result.error){
-    area.textContent = "Supabase error: " + result.error.message;
+  if (storageError) {
+    status.textContent = "Upload error: " + storageError.message;
     return;
   }
 
-  movieList = result.data || [];
-  renderMovies();
-}
-  const result = await supabaseClient
-    .from("movies")
-    .select("*");
-
-  if(result.error){
-    area.textContent = "Supabase error: " + result.error.message;
-    return;
-  }
-
-  movieList = result.data || [];
-  renderMovies();
-}
-
-  if(error){
-  document.getElementById("movies").textContent =
-    "Supabase error: " + error.message;
-  console.error(error);
-  return;
-}
-  }
-
-  movieList=data||[];
-  renderMovies();
-}
-
-function renderMovies(){
-  const search=document.getElementById("search").value.toLowerCase();
-  const area=document.getElementById("movies");
-  area.innerHTML="";
-
-  movieList
-    .filter(movie=>
-      movie.title.toLowerCase().includes(search)
-    )
-    .forEach(movie=>{
-      const card=document.createElement("article");
-      card.className="movie";
-
-      const heading=document.createElement("h3");
-      heading.textContent=movie.title;
-      card.appendChild(heading);
-
-      const description=document.createElement("p");
-      description.textContent=movie.description||"";
-      card.appendChild(description);
-
-      const video=document.createElement("video");
-      video.controls=true;
-      video.preload="metadata";
-      video.src=movie.video_url;
-      card.appendChild(video);
-
-      area.appendChild(card);
-    });
-}
-
-async function uploadMovie(){
-  const title=document.getElementById("title").value.trim();
-  const description=document.getElementById("description").value.trim();
-  const file=document.getElementById("videoFile").files[0];
-  const status=document.getElementById("uploadStatus");
-
-  if(!title||!file){
-    status.textContent="Enter a title and choose a video.";
-    return;
-  }
-
-  if(!file.type.startsWith("video/")){
-    status.textContent="Please choose a video file.";
-    return;
-  }
-
-  status.textContent="Uploading... Please wait.";
-
-  const {data:{user}}=await supabaseClient.auth.getUser();
-
-  if(!user){
-    status.textContent="Please sign in first.";
-    return;
-  }
-
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const filePath=crypto.randomUUID()+"-"+safeName;
-
-  const {error:uploadError}=await supabaseClient.storage
-    .from("movies")
-    .upload(filePath,file);
-
-  if(uploadError){
-    status.textContent="Upload error: "+uploadError.message;
-    return;
-  }
-
-  const {data:urlData}=supabaseClient.storage
+  const { data: urlData } = supabaseClient.storage
     .from("movies")
     .getPublicUrl(filePath);
 
-  const {error:insertError}=await supabaseClient
+  const { error: databaseError } = await supabaseClient
     .from("movies")
     .insert({
-      title,
-      description,
-      video_url:urlData.publicUrl
+      title: title,
+      description: description,
+      video_url: urlData.publicUrl
     });
 
-  if(insertError){
-    status.textContent="Movie uploaded, but saving its details failed: "+insertError.message;
+  if (databaseError) {
+    status.textContent = "Database error: " + databaseError.message;
     return;
   }
 
-  status.textContent="Movie uploaded successfully!";
-  document.getElementById("title").value="";
-  document.getElementById("description").value="";
-  document.getElementById("videoFile").value="";
-  await loadMovies();
+  status.textContent = "Movie uploaded!";
+  document.getElementById("movieTitle").value = "";
+  document.getElementById("movieDescription").value = "";
+  document.getElementById("movieFile").value = "";
+
+  loadMovies();
 }
 
 checkLogin();
 loadMovies();
 </script>
+
 </body>
 </html>
