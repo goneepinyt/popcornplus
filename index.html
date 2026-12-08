@@ -110,8 +110,11 @@ async function loadMovies(){
     .order("created_at",{ascending:false});
 
   if(error){
-    document.getElementById("movies").textContent="Could not load movies.";
-    return;
+  document.getElementById("movies").textContent =
+    "Supabase error: " + error.message;
+  console.error(error);
+  return;
+}
   }
 
   movieList=data||[];
