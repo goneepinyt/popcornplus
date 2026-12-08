@@ -216,9 +216,48 @@ async function checkLogin() {
 async function uploadMovie() {
   const title = document.getElementById("movieTitle").value.trim();
   const description = document.getElementById("movieDescription").value.trim();
-  const file = document.getElementById("movieFile").files[0];
+  const videoUrl = document.getElementById("movieFile").value.trim();
   const status = document.getElementById("uploadStatus");
 
+  if (!title || !videoUrl) {
+    status.textContent = "Enter a title and video link.";
+    return;
+  }
+
+  if (!videoUrl.startsWith("https://")) {
+    status.textContent = "Enter a valid HTTPS link.";
+    return;
+  }
+
+  status.textContent = "Adding movie...";
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) {
+    status.textContent = "Please log in first.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("movies")
+    .insert({
+      title: title,
+      description: description,
+      video_url: videoUrl
+    });
+
+  if (error) {
+    status.textContent = "Error: " + error.message;
+    return;
+  }
+
+  status.textContent = "Movie added!";
+  document.getElementById("movieTitle").value = "";
+  document.getElementById("movieDescription").value = "";
+  document.getElementById("movieFile").value = "";
+
+  loadMovies();
+}
   if (!title || !file) {
     status.textContent = "Enter a title and choose a video.";
     return;
