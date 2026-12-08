@@ -57,7 +57,6 @@ video{width:100%;max-height:220px;background:black}
 </main>
 
 <script>
-// PASTE YOUR SUPABASE DETAILS HERE
 const SUPABASE_URL = "https://bxfxeyshmfzrmzzpzfem.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_2ilJIF5kTXGOuqhB4IsAiw_GY7j0UpZ";
 
@@ -106,7 +105,18 @@ async function checkLogin(){
 async function loadMovies(){
   const area = document.getElementById("movies");
   area.textContent = "Loading movies...";
+  const result = await supabaseClient
+    .from("movies")
+    .select("*");
 
+  if(result.error){
+    area.textContent = "Supabase error: " + result.error.message;
+    return;
+  }
+
+  movieList = result.data || [];
+  renderMovies();
+}
   const result = await supabaseClient
     .from("movies")
     .select("*");
