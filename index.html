@@ -303,6 +303,180 @@ body.theater-mode video {max-height:82vh}
   .hero h1 {font-size:29px}
   .search {max-width:100%;flex:1}
 }
+  
+/* =========================================
+   POPCORN PLUS MAX — PREMIUM MOVIE PLAYER
+========================================= */
+
+#playerModal {
+  background: rgba(3,3,7,.94);
+  backdrop-filter: blur(15px);
+  padding: 25px;
+}
+
+.player-box {
+  max-width: 1150px;
+  margin: 2vh auto;
+  padding: 24px;
+  border-radius: 20px;
+  background: linear-gradient(145deg,#202029,#111116);
+  border: 1px solid rgba(255,184,0,.35);
+  box-shadow:
+    0 0 25px rgba(255,184,0,.10),
+    0 25px 80px rgba(0,0,0,.8);
+  animation: ppPlayerEnter .4s ease;
+}
+
+@keyframes ppPlayerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.player-box h2 {
+  color: #ffb800;
+  font-size: 27px;
+  font-weight: 900;
+  margin: 20px 0;
+  letter-spacing: .4px;
+  text-shadow: 0 0 18px #ffb80033;
+}
+
+.player-box > button {
+  border-radius: 9px;
+  padding: 11px 17px;
+  margin: 3px;
+  transition: .2s ease;
+  border: 1px solid #ffffff16;
+}
+
+.player-box > button:hover {
+  transform: translateY(-2px);
+  border-color: #ffb800;
+  box-shadow: 0 0 15px #ffb80033;
+}
+
+.player-box > button:first-child {
+  background: linear-gradient(135deg,#ffca38,#ff9900);
+  color: #17120a;
+  font-weight: 800;
+}
+
+#playerContent {
+  margin: 18px 0;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #000;
+  border: 1px solid #ffffff20;
+  box-shadow: 0 12px 40px #0009;
+}
+
+#playerContent video {
+  width: 100%;
+  max-height: 72vh;
+  display: block;
+  background: #000;
+  object-fit: contain;
+}
+
+#playerContent iframe {
+  width: 100%;
+  height: 65vh;
+  display: block;
+}
+
+#playerDescription {
+  color: #bcbcc5;
+  line-height: 1.7;
+  font-size: 14px;
+  margin-top: 18px;
+}
+
+#ratingArea .panel,
+#similarMovies {
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+}
+
+#similarMovies {
+  margin-top: 20px;
+  padding: 12px;
+}
+
+#similarMovies .similar-item {
+  transition: .25s ease;
+  border: 1px solid transparent;
+}
+
+#similarMovies .similar-item:hover {
+  transform: translateY(-5px);
+  border-color: #ffb800;
+  box-shadow: 0 8px 25px #ffb80022;
+}
+
+/* PREMIUM THEATER MODE */
+
+body.theater-mode #playerModal {
+  background: #000;
+  backdrop-filter: none;
+  padding: 0;
+}
+
+body.theater-mode .player-box {
+  max-width: 100%;
+  min-height: 100vh;
+  padding: 20px 3%;
+  border: 0;
+  border-radius: 0;
+  background: #050505;
+  box-shadow: none;
+  margin: 0;
+}
+
+body.theater-mode #playerContent {
+  border-color: #ffb80055;
+  box-shadow: 0 0 35px #ffb80015;
+}
+
+body.theater-mode #playerContent video {
+  max-height: 82vh;
+}
+
+/* MOBILE PLAYER */
+
+@media(max-width:650px) {
+  #playerModal {
+    padding: 8px;
+  }
+
+  .player-box {
+    margin: 8px auto;
+    padding: 13px;
+    border-radius: 13px;
+  }
+
+  .player-box h2 {
+    font-size: 21px;
+  }
+
+  #playerContent video {
+    max-height: 55vh;
+  }
+
+  #playerContent iframe {
+    height: 45vh;
+  }
+
+  body.theater-mode .player-box {
+    padding: 12px;
+  }
+}
+
 </style>
 </head>
 
