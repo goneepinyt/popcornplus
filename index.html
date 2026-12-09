@@ -2817,6 +2817,105 @@ async function ppStartMoviePlayback(movie, videoURL) {
   renderHome();
 }
 
+// ============================================
+// AUTOMATIC SEASONAL THEMES
+// ============================================
+
+function ppGetEasterDate(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+function ppGetThanksgiving(year) {
+  const date = new Date(year, 10, 1);
+  while (date.getDay() !== 4) date.setDate(date.getDate() + 1);
+  date.setDate(date.getDate() + 21);
+  return date;
+}
+
+function ppApplySeasonalTheme() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const day = now.getDate();
+
+  const themes = {
+    newyear: ["#10172b", "#202d4a", "#ffffff", "#63c9ff"],
+    valentine: ["#260d20", "#42162f", "#ffffff", "#ff72ad"],
+    easter: ["#24172f", "#382448", "#ffffff", "#d9a5ff"],
+    summer: ["#09242a", "#123b3c", "#ffffff", "#55e0bd"],
+    halloween: ["#1b1028", "#30203d", "#ffffff", "#ff8a28"],
+    thanksgiving: ["#29170e", "#422719", "#ffffff", "#e6a34a"],
+    christmas: ["#0b2119", "#153b2b", "#ffffff", "#e64b54"]
+  };
+
+  let selected = null;
+
+  if ((month === 11 && day >= 27) || (month === 0 && day <= 5)) {
+    selected = "newyear";
+  } else if (month === 1 && day <= 14) {
+    selected = "valentine";
+  } else {
+    const easter = ppGetEasterDate(year);
+    const easterStart = new Date(year, easter.getMonth(), easter.getDate() - 7);
+    const easterEnd = new Date(year, easter.getMonth(), easter.getDate() + 1);
+
+    if (now >= easterStart && now <= easterEnd) {
+      selected = "easter";
+    } else if (month >= 5 && month <= 7) {
+      selected = "summer";
+    } else if (month === 9) {
+      selected = "halloween";
+    } else if (month === 10) {
+      const thanksgiving = ppGetThanksgiving(year);
+      const start = new Date(year, 10, thanksgiving.getDate() - 7);
+      if (now >= start && now <= thanksgiving) {
+        selected = "thanksgiving";
+      }
+    } else if (month === 11 && day <= 26) {
+      selected = "christmas";
+    }
+  }
+
+  if (!selected) return;
+
+  const colors = themes[selected];
+  document.documentElement.style.setProperty("--bg", colors[0]);
+  document.documentElement.style.setProperty("--panel", colors[1]);
+  document.documentElement.style.setProperty("--text", colors[2]);
+  document.documentElement.style.setProperty("--accent", colors[3]);
+
+  document.body.dataset.seasonalTheme = selected;
+  console.log("Popcorn Plus seasonal theme:", selected);
+}
+
+// Keep the existing manual theme system.
+const ppOriginalLoadTheme = loadTheme;
+
+loadTheme = function() {
+  ppOriginalLoadTheme();
+  ppApplySeasonalTheme();
+};
+
+// Apply automatically when the page opens.
+ppApplySeasonalTheme();
+
+// Check periodically in case the page stays open.
+setInterval(ppApplySeasonalTheme, 60 * 60 * 1000);
+
 init();
 </script>
 </body>
