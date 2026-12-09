@@ -1940,6 +1940,598 @@ async function loadRatings() {
   renderHome();
 }
 
+/* ==========================================
+   POPCORN PLUS MAX — NEW FEATURE UPGRADE
+   ========================================== */
+
+const ppBaseInit = init;
+const ppBaseSaveMovie = saveMovie;
+const ppBaseRenderOwner = renderOwner;
+const ppBaseShowPage = showPage;
+const ppBaseApplyHomepage = applyHomepageSettings;
+
+let ppPresenceUser = null;
+let ppCursorEnabled = localStorage.getItem("pp_cursor") === "on";
+
+/* ---------- UPGRADE STYLES ---------- */
+
+const ppUpgradeStyles = document.createElement("style");
+ppUpgradeStyles.textContent = `
+  .pp-upgrade-panel {
+    background:var(--panel);
+    border:1px solid #ffffff18;
+    border-radius:14px;
+    padding:20px;
+    margin:18px 0;
+  }
+  .pp-upgrade-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+  }
+  .pp-upgrade-stat {
+    background:#292933;
+    border-radius:10px;
+    padding:15px;
+  }
+  .pp-upgrade-stat strong {
+    display:block;
+    font-size:25px;
+    color:var(--accent);
+  }
+  .pp-changelog-item {
+    padding:12px 0;
+    border-bottom:1px solid #ffffff18;
+  }
+  .pp-cursor-spark {
+    position:fixed;
+    pointer-events:none;
+    z-index:9999;
+    color:var(--accent);
+    animation:ppSpark .65s ease-out forwards;
+  }
+  @keyframes ppSpark {
+    from {opacity:1;transform:scale(1) translateY(0)}
+    to {opacity:0;transform:scale(.2) translateY(-22px)}
+  }
+  body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:var(--pp-dynamic-bg,transparent);
+    opacity:.17;
+    background-size:cover;
+    background-position:center;
+    filter:blur(35px);
+    transform:scale(1.08);
+  }
+`;
+document.head.appendChild(ppUpgradeStyles);
+
+/* ---------- ADD THE NEW PANELS ---------- */
+
+function ppAddUpgradePanels() {
+  if ($("ppOwnerCenter")) return;
+
+  const ownerPage = $("ownerPage");
+  const accountPage = $("accountPage");
+  const homePage = $("homePage");
+
+  if (!ownerPage || !accountPage || !homePage) return;
+
+  ownerPage.insertAdjacentHTML("afterbegin", `
+    <div class="pp-upgrade-panel" id="ppOwnerCenter">
+      <h2>👑 Owner Command Center</h2>
+      <p class="muted">Your central control room.</p>
+      <div class="pp-upgrade-grid">
+        <div class="pp-upgrade-stat">
+          <strong id="ppCenterMovies">0</strong>Movies
+        </div>
+        <div class="pp-upgrade-stat">
+          <strong id="ppCenterPending">0</strong>Pending approvals
+        </div>
+        <div class="pp-upgrade-stat">
+          <strong id="ppCenterAdmins">0</strong>Online admins
+        </div>
+      </div>
+      <br>
+      <button class="secondary" onclick="ppRefreshUpgrades()">🔄 Refresh Center</button>
+      <button class="secondary" onclick="ppLoadQueue()">📥 Approval Queue</button>
+      <button class="secondary" onclick="ppLoadPresence()">🟢 Admin Activity</button>
+      <button class="secondary" onclick="ppLoadChangelog()">📋 Changelog</button>
+    </div>
+
+    <div class="pp-upgrade-panel" id="ppApprovalPanel">
+      <h2>📥 Movie Approval Queue</h2>
+      <p class="muted">Review movies submitted by admins.</p>
+      <div id="ppApprovalList">Loading submissions...</div>
+    </div>
+
+    <div class="pp-upgrade-panel" id="ppPresencePanel">
+      <h2>🟢 Admin Online Status</h2>
+      <div id="ppPresenceList">Loading admin activity...</div>
+    </div>
+
+    <div class="pp-upgrade-panel" id="ppChangelogManager">
+      <h2>📋 Site Changelog Manager</h2>
+      <label>Update title</label>
+      <input id="ppChangeTitle" placeholder="Example: New movie collection">
+      <label>Update description</label>
+      <textarea id="ppChangeDescription" placeholder="Describe what changed..."></textarea>
+      <button class="primary" onclick="ppAddChangelog()">Publish Update</button>
+      <div id="ppOwnerChangelog"></div>
+    </div>
+  `);
+
+  accountPage.insertAdjacentHTML("beforeend", `
+    <div class="pp-upgrade-panel">
+      <h2>🎃 Seasonal Themes</h2>
+      <p class="muted">Choose a seasonal look or let the site choose automatically.</p>
+      <select id="ppSeasonPicker" onchange="ppSetSeason(this.value)">
+        <option value="auto">Automatic Seasonal Theme</option>
+        <option value="classic">Classic</option>
+        <option value="halloween">🎃 Halloween</option>
+        <option value="christmas">🎄 Christmas</option>
+        <option value="valentine">💗 Valentine's Day</option>
+        <option value="summer">☀️ Summer</option>
+      </select>
+    </div>
+    <div class="pp-upgrade-panel">
+      <h2>✨ Custom Cursor Effects</h2>
+      <p class="muted">Add a small sparkle effect when moving your mouse.</p>
+      <button class="secondary" onclick="ppToggleCursor()" id="ppCursorButton">
+        Enable Cursor Effects
+      </button>
+    </div>
+  `);
+
+  homePage.insertAdjacentHTML("beforeend", `
+    <div class="pp-upgrade-panel" id="ppPublicChangelog">
+      <h2>📋 What's New</h2>
+      <div id="ppPublicChangelogList">Loading updates...</div>
+    </div>
+  `);
+
+  const adminForm = document.createElement("div");
+  adminForm.className = "pp-upgrade-panel";
+  adminForm.id = "ppAdminSubmission";
+  adminForm.innerHTML = `
+    <h2>📨 Submit a Movie for Approval</h2>
+    <p class="muted">Admin submissions are reviewed by the owner before appearing on the site.</p>
+    <button class="secondary" onclick="ppSubmitCurrentMovie()">
+      Submit Movie Using the Form Above
+    </button>
+    <p id="ppSubmissionMessage" class="muted"></p>
+  `;
+
+  const movieForm = $("movieFormTitle")?.closest(".panel");
+  if (movieForm) movieForm.after(adminForm);
+
+  ppUpdateSeasonPicker();
+  ppUpdateCursorButton();
+}
+
+/* ---------- OWNER COMMAND CENTER ---------- */
+
+async function ppRefreshUpgrades() {
+  if (!isOwner()) return;
+
+  $("ppCenterMovies").textContent = movies.length;
+
+  const [pending,online] = await Promise.all([
+    db.from("movie_submissions")
+      .select("id",{count:"exact",head:true})
+      .eq("status","pending"),
+    db.from("admin_presence")
+      .select("user_id",{count:"exact",head:true})
+      .eq("is_online",true)
+  ]);
+
+  $("ppCenterPending").textContent = pending.error ? "—" : pending.count ?? 0;
+  $("ppCenterAdmins").textContent = online.error ? "—" : online.count ?? 0;
+
+  await ppLoadQueue();
+  await ppLoadPresence();
+  await ppLoadChangelog();
+}
+
+/* ---------- ADMIN MOVIE SUBMISSIONS ---------- */
+
+async function ppSubmitCurrentMovie() {
+  if (!isAdmin()) {
+    return alert("Only admins can submit movies for approval.");
+  }
+
+  const title = $("movieTitle").value.trim();
+  const video_url = safeURL($("movieVideo").value.trim());
+
+  if (!title || !video_url) {
+    return alert("Enter a movie title and a valid video link first.");
+  }
+
+  const submission = {
+    title,
+    genre:$("movieGenre").value.trim() || null,
+    description:$("movieDescription").value.trim(),
+    poster_url:safeURL($("moviePoster").value.trim()) || null,
+    video_url,
+    submitted_by:currentUser.id,
+    status:"pending"
+  };
+
+  const {error} = await db.from("movie_submissions").insert(submission);
+
+  if (error) {
+    $("ppSubmissionMessage").textContent = "Submission failed: " + error.message;
+    return;
+  }
+
+  clearMovieForm();
+  $("ppSubmissionMessage").textContent = "Movie submitted! Waiting for owner approval.";
+  alert("Your movie was submitted for approval!");
+}
+
+async function ppLoadQueue() {
+  if (!isOwner()) return;
+
+  const target = $("ppApprovalList");
+  if (!target) return;
+
+  const {data,error} = await db.from("movie_submissions")
+    .select("*")
+    .eq("status","pending")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    target.textContent = "Could not load submissions: " + error.message;
+    return;
+  }
+
+  if (!data?.length) {
+    target.innerHTML = '<p class="muted">No pending movie submissions.</p>';
+    return;
+  }
+
+  target.innerHTML = data.map(item => `
+    <div class="editor-controls">
+      <div style="flex:1">
+        <strong>${escapeHTML(item.title)}</strong>
+        <p class="muted">${escapeHTML(item.genre || "Movie")}</p>
+        <p class="muted">${escapeHTML(item.description || "")}</p>
+      </div>
+      <button class="primary" onclick="ppApproveMovie('${escapeHTML(item.id)}')">Approve</button>
+      <button class="danger" onclick="ppRejectMovie('${escapeHTML(item.id)}')">Reject</button>
+    </div>
+  `).join("");
+}
+
+async function ppApproveMovie(id) {
+  if (!isOwner()) return;
+
+  const {data,error} = await db.from("movie_submissions")
+    .select("*")
+    .eq("id",id)
+    .eq("status","pending")
+    .maybeSingle();
+
+  if (error || !data) {
+    return alert("Could not find that pending submission.");
+  }
+
+  const {error:insertError} = await db.from("movies").insert({
+    title:data.title,
+    genre:data.genre,
+    description:data.description,
+    poster_url:data.poster_url,
+    video_url:data.video_url,
+    is_featured:false,
+    is_family_friendly:false
+  });
+
+  if (insertError) return alert("Could not add movie: " + insertError.message);
+
+  const {error:updateError} = await db.from("movie_submissions")
+    .update({status:"approved"})
+    .eq("id",id);
+
+  if (updateError) {
+    alert("Movie was added, but its submission status could not be updated: " + updateError.message);
+  } else {
+    alert("Movie approved and added!");
+  }
+
+  await loadMovies();
+  await ppRefreshUpgrades();
+  if (canManageMovies()) await renderOwner();
+}
+
+async function ppRejectMovie(id) {
+  if (!isOwner()) return;
+  if (!confirm("Reject this movie submission?")) return;
+
+  const {error} = await db.from("movie_submissions")
+    .update({status:"rejected"})
+    .eq("id",id);
+
+  if (error) return alert(error.message);
+
+  await ppRefreshUpgrades();
+}
+
+/* ---------- ADMIN ONLINE STATUS ---------- */
+
+async function ppUpdatePresence() {
+  if (!currentUser) {
+    if (ppPresenceUser) {
+      await db.from("admin_presence")
+        .update({is_online:false,last_seen:new Date().toISOString()})
+        .eq("user_id",ppPresenceUser);
+      ppPresenceUser = null;
+    }
+    return;
+  }
+
+  if (!isAdmin()) return;
+
+  ppPresenceUser = currentUser.id;
+
+  const {error} = await db.from("admin_presence").upsert({
+    user_id:currentUser.id,
+    is_online:true,
+    last_seen:new Date().toISOString()
+  },{onConflict:"user_id"});
+
+  if (error) console.warn("Presence update:",error.message);
+}
+
+async function ppLoadPresence() {
+  if (!isOwner()) return;
+
+  const target = $("ppPresenceList");
+  const {data,error} = await db.from("admin_presence")
+    .select("*")
+    .order("last_seen",{ascending:false});
+
+  if (error) {
+    target.textContent = "Could not load admin status: " + error.message;
+    return;
+  }
+
+  if (!data?.length) {
+    target.innerHTML = '<p class="muted">No admin activity recorded yet.</p>';
+    return;
+  }
+
+  target.innerHTML = data.map(person => `
+    <div class="editor-controls">
+      <strong>${escapeHTML(person.user_id)}</strong>
+      <span class="pill">${person.is_online ? "🟢 Online" : "⚪ Offline"}</span>
+      <span class="muted">Last seen: ${new Date(person.last_seen).toLocaleString()}</span>
+    </div>
+  `).join("");
+}
+
+/* ---------- SITE CHANGELOG ---------- */
+
+async function ppLoadChangelog() {
+  const {data,error} = await db.from("site_changelog")
+    .select("*")
+    .order("created_at",{ascending:false})
+    .limit(15);
+
+  const publicTarget = $("ppPublicChangelogList");
+  const ownerTarget = $("ppOwnerChangelog");
+
+  if (error) {
+    if (publicTarget) publicTarget.textContent = "Updates are temporarily unavailable.";
+    if (ownerTarget) ownerTarget.textContent = error.message;
+    return;
+  }
+
+  const entries = data || [];
+
+  const html = entries.length ? entries.map(item => `
+    <div class="pp-changelog-item">
+      <strong>${escapeHTML(item.title)}</strong>
+      <p>${escapeHTML(item.description || "")}</p>
+      <small class="muted">${new Date(item.created_at).toLocaleDateString()}</small>
+    </div>
+  `).join("") : '<p class="muted">No updates have been published yet.</p>';
+
+  if (publicTarget) publicTarget.innerHTML = html;
+  if (ownerTarget) ownerTarget.innerHTML = html;
+}
+
+async function ppAddChangelog() {
+  if (!isOwner()) return;
+
+  const title = $("ppChangeTitle").value.trim();
+  const description = $("ppChangeDescription").value.trim();
+
+  if (!title) return alert("Enter an update title.");
+
+  const {error} = await db.from("site_changelog").insert({
+    title,
+    description,
+    created_by:currentUser.id
+  });
+
+  if (error) return alert("Could not publish update: " + error.message);
+
+  $("ppChangeTitle").value = "";
+  $("ppChangeDescription").value = "";
+
+  await ppLoadChangelog();
+  alert("Changelog update published!");
+}
+
+/* ---------- SEASONAL THEMES ---------- */
+
+const ppSeasonThemes = {
+  classic:["#101014","#1b1b23","#ffffff","#ffb800"],
+  halloween:["#170b20","#30123c","#ffffff","#ff7a18"],
+  christmas:["#071b16","#123c2b","#ffffff","#e84b4b"],
+  valentine:["#260d1b","#42152d","#ffffff","#ff75a8"],
+  summer:["#082334","#10445a","#ffffff","#ffd34e"]
+};
+
+function ppGetAutomaticSeason() {
+  const month = new Date().getMonth() + 1;
+
+  if (month === 10) return "halloween";
+  if (month === 12) return "christmas";
+  if (month === 2) return "valentine";
+  if (month >= 6 && month <= 8) return "summer";
+
+  return "classic";
+}
+
+function ppApplySeason(theme) {
+  const colors = ppSeasonThemes[theme] || ppSeasonThemes.classic;
+
+  document.documentElement.style.setProperty("--bg",colors[0]);
+  document.documentElement.style.setProperty("--panel",colors[1]);
+  document.documentElement.style.setProperty("--text",colors[2]);
+  document.documentElement.style.setProperty("--accent",colors[3]);
+
+  localStorage.setItem("pp_season_theme",theme);
+}
+
+function ppSetSeason(choice) {
+  localStorage.setItem("pp_season_choice",choice);
+
+  if (choice === "auto") {
+    ppApplySeason(ppGetAutomaticSeason());
+  } else {
+    ppApplySeason(choice);
+  }
+}
+
+function ppUpdateSeasonPicker() {
+  const picker = $("ppSeasonPicker");
+  if (!picker) return;
+
+  const choice = localStorage.getItem("pp_season_choice") || "auto";
+  picker.value = choice;
+
+  ppApplySeason(choice === "auto" ? ppGetAutomaticSeason() : choice);
+}
+
+/* ---------- DYNAMIC FEATURED BACKGROUNDS ---------- */
+
+function ppApplyDynamicBackground() {
+  if (!featuredMovie) {
+    document.documentElement.style.setProperty("--pp-dynamic-bg","transparent");
+    return;
+  }
+
+  const poster = moviePoster(featuredMovie);
+  document.documentElement.style.setProperty(
+    "--pp-dynamic-bg",
+    `url("${poster.replace(/["\\]/g,"")}")`
+  );
+}
+
+/* ---------- CUSTOM CURSOR EFFECTS ---------- */
+
+function ppToggleCursor() {
+  ppCursorEnabled = !ppCursorEnabled;
+  localStorage.setItem("pp_cursor",ppCursorEnabled ? "on" : "off");
+  ppUpdateCursorButton();
+}
+
+function ppUpdateCursorButton() {
+  const button = $("ppCursorButton");
+  if (button) {
+    button.textContent = ppCursorEnabled
+      ? "Turn Cursor Effects Off"
+      : "Enable Cursor Effects";
+  }
+}
+
+document.addEventListener("mousemove",event => {
+  if (!ppCursorEnabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (Math.random() > .22) return;
+
+  const spark = document.createElement("span");
+  spark.className = "pp-cursor-spark";
+  spark.textContent = Math.random() > .5 ? "✦" : "✨";
+  spark.style.left = event.clientX + "px";
+  spark.style.top = event.clientY + "px";
+  document.body.appendChild(spark);
+  window.setTimeout(() => spark.remove(),700);
+});
+
+/* ---------- CONNECT THE NEW FEATURES ---------- */
+
+async function ppEnhanceStart() {
+  ppAddUpgradePanels();
+  ppUpdateSeasonPicker();
+  ppUpdateCursorButton();
+
+  await ppUpdatePresence();
+  await ppLoadChangelog();
+
+  if (isOwner()) {
+    await ppRefreshUpgrades();
+  }
+
+  if (isAdmin()) {
+    $("ppAdminSubmission")?.classList.remove("hidden");
+  } else {
+    $("ppAdminSubmission")?.classList.add("hidden");
+  }
+
+  window.setInterval(ppUpdatePresence,60000);
+  window.setInterval(() => {
+    if (isOwner()) ppLoadPresence();
+  },60000);
+
+  window.addEventListener("beforeunload",() => {
+    if (ppPresenceUser) {
+      db.from("admin_presence")
+        .update({is_online:false,last_seen:new Date().toISOString()})
+        .eq("user_id",ppPresenceUser);
+    }
+  });
+}
+
+/* ---------- WRAP EXISTING WEBSITE FUNCTIONS ---------- */
+
+saveMovie = async function() {
+  if (isAdmin() && !$("editId").value) {
+    return ppSubmitCurrentMovie();
+  }
+  return ppBaseSaveMovie();
+};
+
+renderOwner = async function() {
+  await ppBaseRenderOwner();
+  if (isOwner()) await ppRefreshUpgrades();
+};
+
+applyHomepageSettings = function() {
+  ppBaseApplyHomepage();
+  ppApplyDynamicBackground();
+};
+
+showPage = function(page) {
+  ppBaseShowPage(page);
+
+  if (page === "owner") {
+    if (isOwner()) ppRefreshUpgrades();
+  }
+
+  if (page === "home") ppLoadChangelog();
+};
+
+init = async function() {
+  await ppBaseInit();
+  await ppEnhanceStart();
+};
+
 init();
 </script>
 </body>
