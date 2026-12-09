@@ -6,57 +6,277 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Popcorn Plus MAX</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#101014;--panel:#1b1b23;--text:#fff;--muted:#aaa;--accent:#ffb800}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{position:sticky;top:0;z-index:10;background:#111e;padding:15px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap;backdrop-filter:blur(12px)}
-.logo{font-size:25px;font-weight:900;color:var(--accent)}
-nav{display:flex;gap:14px;flex-wrap:wrap}
-nav button,.smallbtn{background:none;border:0;color:white;cursor:pointer;font-size:14px}
-nav button:hover{color:var(--accent)}
-button{cursor:pointer}
-input,textarea,select{background:#292933;color:white;border:1px solid #444;padding:11px;border-radius:7px;width:100%;margin:5px 0 12px}
-input[type=checkbox]{width:auto}
-label{font-size:13px;color:#ccc}
-.primary{background:var(--accent);color:#111;border:0;padding:11px 16px;border-radius:7px;font-weight:bold}
-.secondary{background:#383842;color:white;border:0;padding:10px 14px;border-radius:7px}
-.danger{background:#9d3030;color:white;border:0;padding:9px 12px;border-radius:7px}
-.search{max-width:230px;margin:0}
-main{padding:20px 4% 60px}
-.hero{min-height:330px;border-radius:15px;padding:35px;display:flex;align-items:end;background:linear-gradient(90deg,#080808ee,#08080855),linear-gradient(0deg,#080808aa,transparent),#333;background-size:cover;background-position:center;margin-bottom:30px}
-.hero-content{max-width:550px}
-.hero h1{font-size:38px;margin:0 0 10px}
-.hero p{color:#ddd;line-height:1.5}
-.section{margin:28px 0}
-.section h2{font-size:21px}
-.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
-.movie{background:var(--panel);border-radius:10px;overflow:hidden;min-width:0}
-.poster{width:100%;aspect-ratio:2/3;object-fit:cover;background:#333;display:block}
-.movie-info{padding:10px}
-.movie-info h3{font-size:15px;margin:4px 0 8px}
-.movie-info p{font-size:12px;color:var(--muted);min-height:30px}
-.movie-info button{margin:3px 2px 3px 0}
-.pill{font-size:11px;background:#383842;padding:4px 7px;border-radius:20px;color:#ddd}
-.row-scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
-.row-scroll .movie{flex:0 0 160px}
-.panel{background:var(--panel);padding:20px;border-radius:12px;margin:15px 0}
-.hidden{display:none!important}
-.muted{color:var(--muted)}
-#playerModal{position:fixed;inset:0;background:#000e;z-index:30;display:none;overflow:auto;padding:20px}
-.player-box{max-width:1000px;margin:20px auto;background:#17171e;padding:18px;border-radius:12px}
-video{width:100%;max-height:65vh;background:black}
-iframe{width:100%;height:60vh;border:0}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:#292933;padding:18px;border-radius:10px}
-.stat strong{font-size:28px;display:block;color:var(--accent)}
-footer{text-align:center;color:#888;padding:30px}
-#status{color:var(--accent);font-size:13px}
-@media(max-width:600px){header{gap:10px}.hero{min-height:260px;padding:20px}.hero h1{font-size:29px}.search{max-width:100%;flex:1}}
+:root {
+  --bg:#101014;
+  --panel:#1b1b23;
+  --text:#fff;
+  --muted:#aaa;
+  --accent:#ffb800;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button {cursor:pointer}
+header {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:#111e;
+  padding:15px 4%;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  backdrop-filter:blur(12px);
+}
+.logo {font-size:23px;font-weight:900;color:var(--accent)}
+nav {display:flex;gap:12px;flex-wrap:wrap}
+nav button,.smallbtn {
+  background:none;
+  border:0;
+  color:white;
+  cursor:pointer;
+}
+nav button:hover {color:var(--accent)}
+input,textarea,select {
+  background:#292933;
+  color:white;
+  border:1px solid #444;
+  padding:11px;
+  border-radius:7px;
+  width:100%;
+  margin:5px 0 12px;
+}
+input[type=checkbox] {width:auto}
+label {font-size:13px;color:#ccc}
+.primary {
+  background:var(--accent);
+  color:#111;
+  border:0;
+  padding:11px 16px;
+  border-radius:7px;
+  font-weight:bold;
+}
+.secondary {
+  background:#383842;
+  color:white;
+  border:0;
+  padding:10px 14px;
+  border-radius:7px;
+}
+.danger {
+  background:#9d3030;
+  color:white;
+  border:0;
+  padding:9px 12px;
+  border-radius:7px;
+}
+.search {max-width:220px;margin:0}
+main {padding:20px 4% 60px}
+.hero {
+  min-height:340px;
+  border-radius:15px;
+  padding:35px;
+  display:flex;
+  align-items:end;
+  background:
+    linear-gradient(90deg,#080808ee,#08080855),
+    linear-gradient(0deg,#080808aa,transparent),
+    #333;
+  background-size:cover;
+  background-position:center;
+  margin-bottom:30px;
+}
+.hero-content {max-width:550px}
+.hero h1 {font-size:38px;margin:0 0 10px}
+.hero p {color:#ddd;line-height:1.5}
+.section {margin:28px 0}
+.section h2 {font-size:21px}
+.movie-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:16px;
+}
+.movie {
+  background:var(--panel);
+  border-radius:10px;
+  overflow:hidden;
+  min-width:0;
+}
+.poster {
+  width:100%;
+  aspect-ratio:2/3;
+  object-fit:cover;
+  background:#333;
+  display:block;
+}
+.movie-info {padding:10px}
+.movie-info h3 {font-size:15px;margin:4px 0 8px}
+.movie-info p {font-size:12px;color:var(--muted)}
+.movie-info button {margin:3px 2px}
+.pill {
+  font-size:11px;
+  background:#383842;
+  padding:4px 7px;
+  border-radius:20px;
+  color:#ddd;
+}
+.row-scroll {
+  display:flex;
+  gap:14px;
+  overflow-x:auto;
+  padding-bottom:10px;
+}
+.row-scroll .movie {flex:0 0 160px}
+.panel {
+  background:var(--panel);
+  padding:20px;
+  border-radius:12px;
+  margin:15px 0;
+}
+.hidden {display:none!important}
+.muted {color:var(--muted)}
+#status {color:var(--accent);font-size:13px}
+#playerModal {
+  position:fixed;
+  inset:0;
+  background:#000e;
+  z-index:30;
+  display:none;
+  overflow:auto;
+  padding:20px;
+}
+.player-box {
+  max-width:1000px;
+  margin:20px auto;
+  background:#17171e;
+  padding:18px;
+  border-radius:12px;
+}
+video {
+  width:100%;
+  max-height:65vh;
+  background:black;
+}
+iframe {
+  width:100%;
+  height:60vh;
+  border:0;
+}
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;
+}
+.stat-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+.stat {
+  background:#292933;
+  padding:18px;
+  border-radius:10px;
+}
+.stat strong {
+  font-size:28px;
+  display:block;
+  color:var(--accent);
+}
+.progress-track {
+  height:6px;
+  background:#444;
+  border-radius:10px;
+  overflow:hidden;
+  margin:8px 10px;
+}
+.progress-fill {
+  height:100%;
+  background:var(--accent);
+  width:0%;
+  transition:width .2s;
+}
+.editor-controls {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  background:#292933;
+  padding:10px;
+  border-radius:8px;
+  margin:8px 0;
+}
+.editor-controls strong {flex:1}
+footer {
+  text-align:center;
+  color:#888;
+  padding:30px;
+}
+
+/* LOADING SCREEN */
+#loadingScreen {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:#101014;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  transition:opacity .5s;
+}
+#loadingScreen h1 {
+  color:var(--accent);
+  font-size:25px;
+}
+#loadingScreen p {color:#aaa}
+.popcorn {
+  font-size:75px;
+  animation:popcornBounce 1s infinite alternate;
+}
+@keyframes popcornBounce {
+  from {transform:translateY(0) rotate(-10deg)}
+  to {transform:translateY(-18px) rotate(10deg)}
+}
+
+/* THEATER MODE */
+body.theater-mode #playerModal {
+  padding:0;
+  background:#000;
+}
+body.theater-mode .player-box {
+  max-width:100%;
+  min-height:100vh;
+  margin:0;
+  border-radius:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+body.theater-mode video {max-height:82vh}
+
+@media(max-width:600px) {
+  header {gap:10px}
+  .hero {min-height:260px;padding:20px}
+  .hero h1 {font-size:29px}
+  .search {max-width:100%;flex:1}
+}
 </style>
 </head>
+
 <body>
+
+<div id="loadingScreen">
+  <div class="popcorn">🍿</div>
+  <h1>POPCORN PLUS MAX</h1>
+  <p>Preparing your movie night...</p>
+</div>
 
 <header>
   <div class="logo">🍿 POPCORN PLUS MAX</div>
@@ -69,177 +289,259 @@ footer{text-align:center;color:#888;padding:30px}
     <button onclick="showPage('account')">Account</button>
     <button id="ownerNav" class="hidden" onclick="showPage('owner')">Owner</button>
   </nav>
-  <input class="search" id="searchBox" placeholder="Search movies..." oninput="renderHome()">
+  <input class="search" id="searchBox"
+    placeholder="Search movies..." oninput="renderHome()">
 </header>
 
 <main>
-  <div id="status">Connecting to Popcorn Plus...</div>
+<div id="status">Connecting...</div>
 
-  <section id="homePage">
-    <div class="hero" id="hero">
-      <div class="hero-content">
-        <span class="pill">WELCOME TO POPCORN PLUS</span>
-        <h1 id="heroTitle">Your movie night starts here.</h1>
-        <p id="heroDescription">Discover movies, build your watchlist, and find your next favorite.</p>
-        <button class="primary" id="heroButton" onclick="playFeatured()">Explore Movies</button>
+<!-- HOME -->
+<section id="homePage">
+
+  <div class="hero" id="hero">
+    <div class="hero-content">
+      <span class="pill">WELCOME TO POPCORN PLUS</span>
+      <h1 id="heroTitle">Your movie night starts here.</h1>
+      <p id="heroDescription">Discover your next favorite movie.</p>
+      <button class="primary" id="heroButton" onclick="playFeatured()">
+        Explore Movies
+      </button>
+    </div>
+  </div>
+
+  <div class="section" id="trendingSection">
+    <h2>🔥 Trending Movies</h2>
+    <div id="trendingMovies" class="row-scroll"></div>
+  </div>
+
+  <div class="section" id="topSection">
+    <h2>🏆 Top 10 Movies</h2>
+    <div id="topMovies" class="row-scroll"></div>
+  </div>
+
+  <div class="section" id="continueSection">
+    <h2>▶ Continue Watching</h2>
+    <div id="continueMovies" class="row-scroll"></div>
+  </div>
+
+  <div class="section" id="recommendedSection">
+    <h2>✨ Recommended For You</h2>
+    <div id="recommendedMovies" class="row-scroll"></div>
+  </div>
+
+  <div class="section" id="recentSection">
+    <h2>🆕 Recently Added</h2>
+    <div id="recentMovies" class="movie-grid"></div>
+  </div>
+
+  <div class="section" id="allSection">
+    <h2>🎬 All Movies</h2>
+    <div id="genreFilters" class="row-scroll"></div>
+    <div id="allMovies" class="movie-grid"></div>
+  </div>
+
+</section>
+
+<!-- WATCHLIST -->
+<section id="watchlistPage" class="hidden">
+  <h1>❤️ My Watchlist</h1>
+  <div id="watchlistMovies" class="movie-grid"></div>
+</section>
+
+<!-- FAMILY -->
+<section id="familyPage" class="hidden">
+  <h1>👨‍👩‍👧 Family Zone</h1>
+  <p class="muted">Movies marked family-friendly by the owner.</p>
+  <div id="familyMovies" class="movie-grid"></div>
+</section>
+
+<!-- COMING SOON -->
+<section id="comingPage" class="hidden">
+  <h1>📅 Coming Soon</h1>
+  <div id="comingMovies" class="movie-grid"></div>
+</section>
+
+<!-- COLLECTIONS -->
+<section id="collectionsPage" class="hidden">
+  <h1>📚 Movie Collections</h1>
+  <div id="collectionList"></div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="accountPage" class="hidden">
+  <h1>👤 Your Account</h1>
+  <div class="panel" id="accountInfo"></div>
+  <div class="panel">
+    <h2>🎨 Choose a Theme</h2>
+    <button class="secondary" onclick="setTheme('classic')">Classic</button>
+    <button class="secondary" onclick="setTheme('blue')">Ocean Blue</button>
+    <button class="secondary" onclick="setTheme('purple')">Purple</button>
+    <button class="secondary" onclick="setTheme('green')">Green</button>
+  </div>
+</section>
+
+<!-- OWNER -->
+<section id="ownerPage" class="hidden">
+  <h1>🛠️ Owner Dashboard</h1>
+
+  <div class="stat-grid">
+    <div class="stat"><strong id="statMovies">0</strong>Movies</div>
+    <div class="stat"><strong id="statRatings">0</strong>Ratings</div>
+    <div class="stat"><strong id="statViews">0</strong>Recorded views</div>
+    <div class="stat"><strong id="statUsers">—</strong>Account</div>
+  </div>
+
+  <!-- HOMEPAGE EDITOR -->
+  <div class="panel">
+    <h2>🎨 Homepage Editor</h2>
+    <p class="muted">Choose your featured movie and arrange homepage sections.</p>
+
+    <label>Featured Movie</label>
+    <select id="featuredPicker"></select>
+
+    <h3>Homepage Sections</h3>
+    <div id="homepageEditor"></div>
+
+    <button class="primary" onclick="saveHomepageSettings()">
+      Save Homepage
+    </button>
+  </div>
+
+  <!-- MOVIE FORM -->
+  <div class="panel">
+    <h2 id="movieFormTitle">➕ Add a Movie</h2>
+
+    <input type="hidden" id="editId">
+
+    <div class="form-grid">
+      <div>
+        <label>Movie Title</label>
+        <input id="movieTitle" placeholder="Movie title">
+      </div>
+      <div>
+        <label>Genre</label>
+        <input id="movieGenre" placeholder="Animation, Comedy...">
+      </div>
+      <div>
+        <label>Poster Image URL</label>
+        <input id="moviePoster" placeholder="https://...">
+      </div>
+      <div>
+        <label>Video Direct Link</label>
+        <input id="movieVideo" placeholder="https://...">
+      </div>
+      <div>
+        <label>Trailer URL</label>
+        <input id="movieTrailer" placeholder="https://...">
+      </div>
+      <div>
+        <label>Release Date</label>
+        <input id="movieRelease" type="date">
       </div>
     </div>
 
-    <div class="section">
-      <h2>🔥 Trending Movies</h2>
-      <div id="trendingMovies" class="row-scroll"></div>
-    </div>
+    <label>Description</label>
+    <textarea id="movieDescription" rows="3"></textarea>
 
-    <div class="section">
-      <h2>🏆 Top 10 Movies</h2>
-      <div id="topMovies" class="row-scroll"></div>
-    </div>
+    <label>
+      <input type="checkbox" id="movieFamily">
+      Family-friendly movie
+    </label>
 
-    <div class="section">
-      <h2>▶ Continue Watching</h2>
-      <div id="continueMovies" class="row-scroll"></div>
-    </div>
+    <label>
+      <input type="checkbox" id="movieFeatured">
+      Feature this movie
+    </label>
 
-    <div class="section">
-      <h2>✨ Recommended For You</h2>
-      <div id="recommendedMovies" class="row-scroll"></div>
-    </div>
+    <br><br>
+    <button class="primary" onclick="saveMovie()">Save Movie</button>
+    <button class="secondary" onclick="clearMovieForm()">Cancel</button>
+    <p id="ownerMessage" class="muted"></p>
+  </div>
 
-    <div class="section">
-      <h2>🆕 Recently Added</h2>
-      <div id="recentMovies" class="movie-grid"></div>
-    </div>
+  <!-- COLLECTION MANAGER -->
+  <div class="panel">
+    <h2>📚 Create a Collection</h2>
+    <input id="collectionName" placeholder="Collection name">
+    <textarea id="collectionDescription" placeholder="Description"></textarea>
+    <button class="primary" onclick="createCollection()">Create Collection</button>
+    <div id="ownerCollections"></div>
+  </div>
 
-    <div class="section">
-      <h2>🎬 All Movies</h2>
-      <div id="genreFilters" class="row-scroll"></div>
-      <div id="allMovies" class="movie-grid"></div>
-    </div>
-  </section>
-
-  <section id="watchlistPage" class="hidden">
-    <h1>❤️ My Watchlist</h1>
-    <div id="watchlistMovies" class="movie-grid"></div>
-  </section>
-
-  <section id="familyPage" class="hidden">
-    <h1>👨‍👩‍👧 Family Zone</h1>
-    <p class="muted">Movies marked as family-friendly by the owner.</p>
-    <div id="familyMovies" class="movie-grid"></div>
-  </section>
-
-  <section id="comingPage" class="hidden">
-    <h1>📅 Coming Soon</h1>
-    <p class="muted">Movies with a future release date.</p>
-    <div id="comingMovies" class="movie-grid"></div>
-  </section>
-
-  <section id="collectionsPage" class="hidden">
-    <h1>📚 Movie Collections</h1>
-    <div id="collectionList"></div>
-  </section>
-
-  <section id="accountPage" class="hidden">
-    <h1>👤 Your Account</h1>
-    <div class="panel" id="accountInfo"></div>
-    <div class="panel">
-      <h2>Choose a Theme</h2>
-      <button class="secondary" onclick="setTheme('classic')">Classic</button>
-      <button class="secondary" onclick="setTheme('blue')">Ocean Blue</button>
-      <button class="secondary" onclick="setTheme('purple')">Purple</button>
-      <button class="secondary" onclick="setTheme('green')">Green</button>
-    </div>
-  </section>
-
-  <section id="ownerPage" class="hidden">
-    <h1>🛠️ Owner Dashboard</h1>
-    <div class="stat-grid">
-      <div class="stat"><strong id="statMovies">0</strong>Movies</div>
-      <div class="stat"><strong id="statRatings">0</strong>Ratings</div>
-      <div class="stat"><strong id="statViews">0</strong>Recorded views</div>
-      <div class="stat"><strong id="statUsers">—</strong>Signed-in account</div>
-    </div>
-
-    <div class="panel">
-      <h2 id="movieFormTitle">➕ Add a Movie</h2>
-      <input type="hidden" id="editId">
-      <div class="form-grid">
-        <div><label>Movie Title</label><input id="movieTitle" placeholder="Movie title"></div>
-        <div><label>Genre</label><input id="movieGenre" placeholder="Animation, Comedy, Adventure..."></div>
-        <div><label>Poster Image URL</label><input id="moviePoster" placeholder="https://..."></div>
-        <div><label>Video Direct Link</label><input id="movieVideo" placeholder="https://..."></div>
-        <div><label>Trailer URL (optional)</label><input id="movieTrailer" placeholder="https://..."></div>
-        <div><label>Release Date (optional)</label><input id="movieRelease" type="date"></div>
-      </div>
-      <label>Description</label>
-      <textarea id="movieDescription" rows="3" placeholder="Movie description"></textarea>
-      <label><input type="checkbox" id="movieFamily"> Family-friendly movie</label>
-      <label><input type="checkbox" id="movieFeatured"> Feature this movie on the home page</label>
-      <br><br>
-      <button class="primary" onclick="saveMovie()">Save Movie</button>
-      <button class="secondary" onclick="clearMovieForm()">Cancel</button>
-      <p id="ownerMessage" class="muted"></p>
-    </div>
-
-    <div class="panel">
-      <h2>📚 Create a Collection</h2>
-      <input id="collectionName" placeholder="Collection name">
-      <textarea id="collectionDescription" placeholder="Collection description"></textarea>
-      <button class="primary" onclick="createCollection()">Create Collection</button>
-      <div id="ownerCollections"></div>
-    </div>
-
-    <div class="panel">
-      <h2>🎞️ Manage Movies</h2>
-      <div id="manageMovies" class="movie-grid"></div>
-    </div>
-  </section>
+  <!-- MOVIE MANAGER -->
+  <div class="panel">
+    <h2>🎞️ Manage Movies</h2>
+    <div id="manageMovies" class="movie-grid"></div>
+  </div>
+</section>
 </main>
 
+<!-- VIDEO PLAYER -->
 <div id="playerModal">
   <div class="player-box">
+    <button class="secondary" onclick="toggleTheater()">
+      🎥 Theater Mode
+    </button>
     <button class="secondary" onclick="closePlayer()">✕ Close</button>
+
     <h2 id="playerTitle">Movie</h2>
     <div id="playerContent"></div>
     <p id="playerDescription" class="muted"></p>
     <div id="ratingArea"></div>
-    <button class="secondary" id="trailerButton" onclick="playTrailer()">Watch Trailer</button>
+    <button class="secondary" id="trailerButton" onclick="playTrailer">
+      Watch Trailer
+    </button>
   </div>
 </div>
 
 <footer>🍿 Popcorn Plus MAX · Your movie night starts here.</footer>
 
 <script>
-// =============================================
-// POPCORN PLUS MAX SETTINGS
-// =============================================
+// ============================================
+// SUPABASE SETTINGS
+// ============================================
+
 const SUPABASE_URL = "https://bxfxeyshmfzrmzzpzfem.supabase.co";
+
+// Put your existing Supabase Publishable Key here.
 const SUPABASE_KEY = "sb_publishable_2ilJIF5kTXGOuqhB4IsAiw_GY7j0UpZ";
 
-// Replace this with your own Supabase Auth user UID.
-// Keep it private. Do not share it with anyone.
+// Put your own Supabase Auth user UID here.
 const OWNER_UID = "d15ebed6-4120-413f-8f16-bb3d057096e2";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let movies = [];
 let ratings = [];
 let collections = [];
 let currentUser = null;
 let currentMovie = null;
-let activeGenre = "All";
 let featuredMovie = null;
+let activeGenre = "All";
 
 const $ = id => document.getElementById(id);
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
 
 function safeURL(value) {
   try {
     const url = new URL(value);
     return ["https:", "http:"].includes(url.protocol) ? url.href : "";
-  } catch { return ""; }
+  } catch {
+    return "";
+  }
 }
 
 function message(text) {
@@ -247,50 +549,145 @@ function message(text) {
 }
 
 function isOwner() {
-  return !!currentUser && currentUser.id === OWNER_UID;
+  return !!currentUser &&
+    OWNER_UID !== "PASTE_YOUR_OWNER_UID_HERE" &&
+    currentUser.id === OWNER_UID;
+}
+
+// ============================================
+// LOADING SCREEN
+// ============================================
+
+function hideLoadingScreen() {
+  const screen = $("loadingScreen");
+  if (!screen) return;
+
+  screen.style.opacity = "0";
+  setTimeout(() => screen.remove(), 500);
+}
+
+// ============================================
+// WATCH PROGRESS
+// ============================================
+
+function getProgressData(movie) {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem("pp_progress") || "{}"
+    );
+    const saved = data[String(movie.id)];
+
+    if (typeof saved === "number") {
+      return {seconds:saved,duration:0};
+    }
+
+    return saved || {seconds:0,duration:0};
+  } catch {
+    return {seconds:0,duration:0};
+  }
 }
 
 function getProgress(movie) {
-  try {
-    return JSON.parse(localStorage.getItem("pp_progress") || "{}")[String(movie.id)] || 0;
-  } catch { return 0; }
+  return getProgressData(movie).seconds;
 }
 
-function saveProgress(movie, seconds) {
+function getProgressPercent(movie) {
+  const saved = getProgressData(movie);
+
+  if (!saved.duration || !saved.seconds) return 0;
+
+  return Math.min(
+    100,
+    Math.round(saved.seconds / saved.duration * 100)
+  );
+}
+
+function saveProgress(movie, seconds, duration) {
   try {
-    const data = JSON.parse(localStorage.getItem("pp_progress") || "{}");
-    data[String(movie.id)] = seconds;
+    const data = JSON.parse(
+      localStorage.getItem("pp_progress") || "{}"
+    );
+
+    data[String(movie.id)] = {
+      seconds,
+      duration: Number.isFinite(duration) ? duration : 0
+    };
+
     localStorage.setItem("pp_progress", JSON.stringify(data));
   } catch {}
 }
 
+// ============================================
+// WATCHLIST
+// ============================================
+
 function getLocalWatchlist() {
-  try { return JSON.parse(localStorage.getItem("pp_watchlist") || "[]"); }
-  catch { return []; }
+  try {
+    return JSON.parse(
+      localStorage.getItem("pp_watchlist") || "[]"
+    );
+  } catch {
+    return [];
+  }
 }
 
+// ============================================
+// MOVIE CARDS
+// ============================================
+
 function moviePoster(movie) {
-  return safeURL(movie.poster_url) || "https://placehold.co/400x600/24242d/ffffff?text=Popcorn+Plus";
+  return safeURL(movie.poster_url) ||
+    "https://placehold.co/400x600/24242d/ffffff?text=Popcorn+Plus";
+}
+
+function averageRating(id) {
+  const list = ratings.filter(
+    r => String(r.movie_id) === String(id)
+  );
+
+  if (!list.length) return 0;
+
+  return list.reduce(
+    (sum,r) => sum + Number(r.rating), 0
+  ) / list.length;
 }
 
 function movieCard(movie) {
   const id = String(movie.id);
   const saved = getLocalWatchlist().includes(id);
-  const average = ratings.filter(r => String(r.movie_id) === id);
-  const avg = average.length
-    ? (average.reduce((sum, r) => sum + Number(r.rating), 0) / average.length).toFixed(1)
-    : "—";
+  const avg = averageRating(id);
+  const count = ratings.filter(
+    r => String(r.movie_id) === id
+  ).length;
+
+  const progress = getProgressPercent(movie);
 
   return `
     <article class="movie">
-      <img class="poster" src="${escapeHTML(moviePoster(movie))}" alt="${escapeHTML(movie.title)} poster" loading="lazy">
+      <img class="poster"
+        src="${escapeHTML(moviePoster(movie))}"
+        alt="${escapeHTML(movie.title)} poster"
+        loading="lazy">
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${progress}%"></div>
+      </div>
+
       <div class="movie-info">
         <h3>${escapeHTML(movie.title)}</h3>
         <span class="pill">${escapeHTML(movie.genre || "Movie")}</span>
         <p>${escapeHTML((movie.description || "").slice(0,85))}</p>
-        <p>⭐ ${avg} · ${average.length} ratings</p>
-        <button class="primary" onclick="playMovie('${escapeHTML(id)}')">Watch</button>
-        <button class="secondary" onclick="toggleWatchlist('${escapeHTML(id)}')">${saved ? "♥ Saved" : "♡ My List"}</button>
+        <p>⭐ ${avg ? avg.toFixed(1) : "—"} · ${count} ratings</p>
+
+        <button class="primary"
+          onclick="playMovie('${escapeHTML(id)}')">
+          Watch
+        </button>
+
+        <button class="secondary"
+          onclick="toggleWatchlist('${escapeHTML(id)}')">
+          ${saved ? "♥ Saved" : "♡ My List"}
+        </button>
       </div>
     </article>`;
 }
@@ -301,55 +698,228 @@ function renderRow(elementId, list) {
     : '<p class="muted">Nothing here yet.</p>';
 }
 
-function renderHome() {
-  const search = $("searchBox").value.toLowerCase().trim();
-  const filtered = movies.filter(movie => {
-    const matchesSearch = `${movie.title} ${movie.genre} ${movie.description}`.toLowerCase().includes(search);
-    const matchesGenre = activeGenre === "All" || movie.genre === activeGenre;
-    return matchesSearch && matchesGenre;
+// ============================================
+// HOMEPAGE SETTINGS
+// ============================================
+
+const defaultHomepage = [
+  "trendingMovies",
+  "topMovies",
+  "continueMovies",
+  "recommendedMovies",
+  "recentMovies",
+  "allMovies"
+];
+
+const sectionElements = {
+  trendingMovies:"trendingSection",
+  topMovies:"topSection",
+  continueMovies:"continueSection",
+  recommendedMovies:"recommendedSection",
+  recentMovies:"recentSection",
+  allMovies:"allSection"
+};
+
+const sectionNames = {
+  trendingMovies:"🔥 Trending Movies",
+  topMovies:"🏆 Top 10 Movies",
+  continueMovies:"▶ Continue Watching",
+  recommendedMovies:"✨ Recommended",
+  recentMovies:"🆕 Recently Added",
+  allMovies:"🎬 All Movies"
+};
+
+function getHomepageSettings() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("pp_homepage") || "null"
+    );
+
+    return {
+      featured: saved?.featured || "",
+      order: Array.isArray(saved?.order)
+        ? [...defaultHomepage.filter(x => saved.order.includes(x)),
+           ...defaultHomepage.filter(x => !saved.order.includes(x))]
+        : [...defaultHomepage],
+      hidden: Array.isArray(saved?.hidden) ? saved.hidden : []
+    };
+  } catch {
+    return {
+      featured:"",
+      order:[...defaultHomepage],
+      hidden:[]
+    };
+  }
+}
+
+function renderHomepageEditor() {
+  if (!isOwner()) return;
+
+  const settings = getHomepageSettings();
+
+  $("featuredPicker").innerHTML =
+    '<option value="">Automatic featured movie</option>' +
+    movies.map(m =>
+      `<option value="${escapeHTML(m.id)}">${escapeHTML(m.title)}</option>`
+    ).join("");
+
+  $("featuredPicker").value = settings.featured;
+
+  $("homepageEditor").innerHTML = settings.order.map((id,index) => `
+    <div class="editor-controls">
+      <strong>${sectionNames[id]}</strong>
+
+      <button class="secondary"
+        onclick="moveHomepageSection(${index},-1)">⬆️</button>
+
+      <button class="secondary"
+        onclick="moveHomepageSection(${index},1)">⬇️</button>
+
+      <label>
+        <input type="checkbox"
+          data-home-section="${id}"
+          ${settings.hidden.includes(id) ? "" : "checked"}>
+        Show
+      </label>
+    </div>
+  `).join("");
+}
+
+function moveHomepageSection(index,direction) {
+  const settings = getHomepageSettings();
+  const next = index + direction;
+
+  if (next < 0 || next >= settings.order.length) return;
+
+  [settings.order[index],settings.order[next]] =
+    [settings.order[next],settings.order[index]];
+
+  localStorage.setItem(
+    "pp_homepage",
+    JSON.stringify(settings)
+  );
+
+  renderHomepageEditor();
+}
+
+function saveHomepageSettings() {
+  if (!isOwner()) return;
+
+  const settings = getHomepageSettings();
+
+  settings.featured = $("featuredPicker").value;
+
+  settings.hidden = [
+    ...document.querySelectorAll("[data-home-section]")
+  ]
+    .filter(input => !input.checked)
+    .map(input => input.dataset.homeSection);
+
+  localStorage.setItem(
+    "pp_homepage",
+    JSON.stringify(settings)
+  );
+
+  applyHomepageSettings();
+  alert("Homepage saved!");
+}
+
+function applyHomepageSettings() {
+  const settings = getHomepageSettings();
+
+  settings.order.forEach(id => {
+    const section = $(sectionElements[id]);
+    if (!section) return;
+
+    $("homePage").appendChild(section);
+    section.classList.toggle(
+      "hidden",
+      settings.hidden.includes(id)
+    );
   });
 
-  renderRow("allMovies", filtered);
-  renderRow("recentMovies", [...movies].slice(0, 8));
+  const featured = movies.find(
+    m => String(m.id) === String(settings.featured)
+  ) || movies.find(m => m.is_featured) || movies[0];
 
-  const genres = ["All", ...new Set(movies.map(m => m.genre).filter(Boolean))];
-  $("genreFilters").innerHTML = genres.map(g =>
-    `<button class="secondary" onclick="setGenre('${escapeHTML(g)}')">${escapeHTML(g)}</button>`
-  ).join("");
-
-  const featured = movies.find(m => m.is_featured) || movies[0];
   featuredMovie = featured || null;
 
   if (featured) {
     $("heroTitle").textContent = featured.title;
-    $("heroDescription").textContent = featured.description || "Watch now on Popcorn Plus.";
+    $("heroDescription").textContent =
+      featured.description || "Watch now on Popcorn Plus.";
+
     $("hero").style.backgroundImage =
-      `linear-gradient(90deg,#080808ee,#08080855),linear-gradient(0deg,#080808aa,transparent),url("${moviePoster(featured)}")`;
+      `linear-gradient(90deg,#080808ee,#08080855),url("${moviePoster(featured)}")`;
+
     $("heroButton").textContent = "▶ Watch Movie";
   }
-
-  const watchHistory = movies.filter(m => getProgress(m) > 0);
-  renderRow("continueMovies", watchHistory);
-
-  const recommended = movies.filter(m => {
-    const genre = m.genre;
-    return genre && getLocalWatchlist().some(id => {
-      const saved = movies.find(x => String(x.id) === id);
-      return saved && saved.genre === genre;
-    });
-  }).slice(0, 8);
-  renderRow("recommendedMovies", recommended.length ? recommended : movies.slice(0, 8));
-
-  const top = [...movies].sort((a,b) => averageRating(b.id) - averageRating(a.id)).slice(0,10);
-  renderRow("topMovies", top);
-
-  const trending = [...movies].sort((a,b) => getProgress(b) - getProgress(a)).slice(0,8);
-  renderRow("trendingMovies", trending);
 }
 
-function averageRating(id) {
-  const list = ratings.filter(r => String(r.movie_id) === String(id));
-  return list.length ? list.reduce((s,r) => s + Number(r.rating), 0) / list.length : 0;
+// ============================================
+// HOME PAGE
+// ============================================
+
+function renderHome() {
+  const search = $("searchBox").value.toLowerCase().trim();
+
+  const filtered = movies.filter(movie => {
+    const matchesSearch =
+      `${movie.title} ${movie.genre} ${movie.description}`
+      .toLowerCase().includes(search);
+
+    const matchesGenre =
+      activeGenre === "All" || movie.genre === activeGenre;
+
+    return matchesSearch && matchesGenre;
+  });
+
+  renderRow("allMovies",filtered);
+  renderRow("recentMovies",movies.slice(0,8));
+
+  const genres = [
+    "All",
+    ...new Set(movies.map(m => m.genre).filter(Boolean))
+  ];
+
+  $("genreFilters").innerHTML = genres.map(g => `
+    <button class="secondary"
+      onclick="setGenre('${escapeHTML(g)}')">
+      ${escapeHTML(g)}
+    </button>
+  `).join("");
+
+  const watchHistory = movies.filter(
+    m => getProgress(m) > 0
+  );
+  renderRow("continueMovies",watchHistory);
+
+  const savedGenres = getLocalWatchlist()
+    .map(id => movies.find(m => String(m.id) === id)?.genre)
+    .filter(Boolean);
+
+  const recommended = movies.filter(
+    m => savedGenres.includes(m.genre)
+  ).slice(0,8);
+
+  renderRow(
+    "recommendedMovies",
+    recommended.length ? recommended : movies.slice(0,8)
+  );
+
+  const top = [...movies]
+    .sort((a,b) => averageRating(b.id) - averageRating(a.id))
+    .slice(0,10);
+
+  renderRow("topMovies",top);
+
+  const trending = [...movies]
+    .sort((a,b) => getProgress(b) - getProgress(a))
+    .slice(0,8);
+
+  renderRow("trendingMovies",trending);
+
+  applyHomepageSettings();
 }
 
 function setGenre(genre) {
@@ -358,182 +928,369 @@ function setGenre(genre) {
 }
 
 function playFeatured() {
-  if (featuredMovie) playMovie(String(featuredMovie.id));
-  else showPage("home");
+  if (featuredMovie) {
+    playMovie(String(featuredMovie.id));
+  }
 }
 
+// ============================================
+// LOAD MOVIES AND RATINGS
+// ============================================
+
 async function loadMovies() {
-  const { data, error } = await db.from("movies")
-    .select("*").order("created_at", { ascending: false });
+  const {data,error} = await db.from("movies")
+    .select("*")
+    .order("created_at",{ascending:false});
 
   if (error) {
     message("Could not load movies: " + error.message);
     return;
   }
+
   movies = data || [];
+
   renderHome();
-  renderRow("familyMovies", movies.filter(m => m.is_family_friendly));
-  renderRow("comingMovies", movies.filter(m => m.release_date && new Date(m.release_date + "T00:00:00") > new Date()));
-  renderRow("manageMovies", movies);
+
+  renderRow(
+    "familyMovies",
+    movies.filter(m => m.is_family_friendly)
+  );
+
+  renderRow(
+    "comingMovies",
+    movies.filter(m =>
+      m.release_date &&
+      new Date(m.release_date + "T00:00:00") > new Date()
+    )
+  );
+
+  renderRow("manageMovies",movies);
   $("statMovies").textContent = movies.length;
 }
 
 async function loadRatings() {
-  const { data, error } = await db.from("ratings").select("*");
+  const {data,error} = await db.from("ratings").select("*");
+
   if (!error) ratings = data || [];
+
   renderHome();
   $("statRatings").textContent = ratings.length;
 }
 
 async function loadCollections() {
-  const { data, error } = await db.from("collections").select("*").order("created_at", {ascending:false});
-  if (error) return;
+  const {data,error} = await db.from("collections")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    console.warn(error.message);
+    return;
+  }
+
   collections = data || [];
   renderCollections();
 }
 
+// ============================================
+// COLLECTIONS
+// ============================================
+
 function renderCollections() {
-  $("collectionList").innerHTML = collections.length ? collections.map(c => `
-    <div class="panel">
-      <h2>${escapeHTML(c.name)}</h2>
-      <p class="muted">${escapeHTML(c.description || "")}</p>
-      <div id="collection-${escapeHTML(c.id)}" class="movie-grid">Loading collection...</div>
-    </div>`).join("") : '<p class="muted">No collections yet.</p>';
+  $("collectionList").innerHTML = collections.length
+    ? collections.map(c => `
+      <div class="panel">
+        <h2>${escapeHTML(c.name)}</h2>
+        <p class="muted">${escapeHTML(c.description || "")}</p>
+        <div id="collection-${escapeHTML(c.id)}"
+          class="movie-grid">Loading...</div>
+      </div>
+    `).join("")
+    : '<p class="muted">No collections yet.</p>';
 
   collections.forEach(loadCollectionMovies);
+
   if (isOwner()) {
     $("ownerCollections").innerHTML = collections.map(c => `
-      <p>${escapeHTML(c.name)} <button class="danger" onclick="deleteCollection('${escapeHTML(c.id)}')">Delete</button></p>
+      <p>
+        ${escapeHTML(c.name)}
+        <button class="danger"
+          onclick="deleteCollection('${escapeHTML(c.id)}')">
+          Delete
+        </button>
+      </p>
+
       <select id="pick-${escapeHTML(c.id)}">
-        ${movies.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.title)}</option>`).join("")}
+        ${movies.map(m => `
+          <option value="${escapeHTML(m.id)}">
+            ${escapeHTML(m.title)}
+          </option>
+        `).join("")}
       </select>
-      <button class="secondary" onclick="addToCollection('${escapeHTML(c.id)}')">Add selected movie</button>
+
+      <button class="secondary"
+        onclick="addToCollection('${escapeHTML(c.id)}')">
+        Add Movie
+      </button>
     `).join("");
   }
 }
 
 async function loadCollectionMovies(collection) {
-  const { data, error } = await db.from("collection_movies")
-    .select("movie_id").eq("collection_id", collection.id);
+  const {data,error} = await db.from("collection_movies")
+    .select("movie_id")
+    .eq("collection_id",collection.id);
+
   if (error) return;
+
   const ids = (data || []).map(x => String(x.movie_id));
   const list = movies.filter(m => ids.includes(String(m.id)));
+
   const target = $("collection-" + collection.id);
-  if (target) target.innerHTML = list.length ? list.map(movieCard).join("") : '<p class="muted">No movies in this collection yet.</p>';
+
+  if (target) {
+    target.innerHTML = list.length
+      ? list.map(movieCard).join("")
+      : '<p class="muted">No movies in this collection.</p>';
+  }
 }
 
 async function createCollection() {
   if (!isOwner()) return alert("Owner access required.");
+
   const name = $("collectionName").value.trim();
   const description = $("collectionDescription").value.trim();
+
   if (!name) return alert("Enter a collection name.");
 
-  const { error } = await db.from("collections").insert({name, description});
+  const {error} = await db.from("collections")
+    .insert({name,description});
+
   if (error) return alert(error.message);
+
   $("collectionName").value = "";
   $("collectionDescription").value = "";
+
   await loadCollections();
 }
 
-async function addToCollection(collectionId) {
+async function addToCollection(id) {
   if (!isOwner()) return;
-  const movieId = $("pick-" + collectionId).value;
-  const { error } = await db.from("collection_movies").upsert({
-    collection_id: collectionId, movie_id: movieId
-  });
+
+  const movieId = $("pick-" + id).value;
+
+  const {error} = await db.from("collection_movies")
+    .upsert({
+      collection_id:id,
+      movie_id:movieId
+    });
+
   if (error) return alert(error.message);
+
   await loadCollections();
 }
 
 async function deleteCollection(id) {
   if (!isOwner() || !confirm("Delete this collection?")) return;
-  const { error } = await db.from("collections").delete().eq("id", id);
+
+  const {error} = await db.from("collections")
+    .delete()
+    .eq("id",id);
+
   if (error) return alert(error.message);
+
   await loadCollections();
 }
+
+// ============================================
+// WATCHLIST
+// ============================================
 
 async function toggleWatchlist(id) {
   if (!currentUser) {
     const list = getLocalWatchlist();
-    const updated = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
-    localStorage.setItem("pp_watchlist", JSON.stringify(updated));
+
+    const updated = list.includes(id)
+      ? list.filter(x => x !== id)
+      : [...list,id];
+
+    localStorage.setItem(
+      "pp_watchlist",
+      JSON.stringify(updated)
+    );
   } else {
-    const { data } = await db.from("watchlist").select("id").eq("user_id", currentUser.id).eq("movie_id", id).maybeSingle();
+    const {data,error:readError} = await db.from("watchlist")
+      .select("id")
+      .eq("user_id",currentUser.id)
+      .eq("movie_id",id)
+      .maybeSingle();
+
+    if (readError) return alert(readError.message);
+
     if (data) {
-      const { error } = await db.from("watchlist").delete().eq("id", data.id);
+      const {error} = await db.from("watchlist")
+        .delete()
+        .eq("id",data.id);
+
       if (error) return alert(error.message);
     } else {
-      const { error } = await db.from("watchlist").insert({user_id: currentUser.id, movie_id: id});
+      const {error} = await db.from("watchlist")
+        .insert({
+          user_id:currentUser.id,
+          movie_id:id
+        });
+
       if (error) return alert(error.message);
     }
   }
+
   renderHome();
-  loadWatchlist();
+  await loadWatchlist();
 }
 
 async function loadWatchlist() {
   let ids = getLocalWatchlist();
+
   if (currentUser) {
-    const { data, error } = await db.from("watchlist").select("movie_id").eq("user_id", currentUser.id);
-    if (!error) ids = (data || []).map(x => String(x.movie_id));
+    const {data,error} = await db.from("watchlist")
+      .select("movie_id")
+      .eq("user_id",currentUser.id);
+
+    if (!error) {
+      ids = (data || []).map(x => String(x.movie_id));
+    }
   }
-  renderRow("watchlistMovies", movies.filter(m => ids.includes(String(m.id))));
+
+  renderRow(
+    "watchlistMovies",
+    movies.filter(m => ids.includes(String(m.id)))
+  );
+}
+
+// ============================================
+// THEATER MODE AND PLAYER
+// ============================================
+
+function toggleTheater() {
+  document.body.classList.toggle("theater-mode");
 }
 
 async function playMovie(id) {
-  const movie = movies.find(m => String(m.id) === String(id));
+  const movie = movies.find(
+    m => String(m.id) === String(id)
+  );
+
   if (!movie) return;
+
   const videoURL = safeURL(movie.video_url);
-  if (!videoURL) return alert("This movie does not have a valid video link.");
+
+  if (!videoURL) {
+    return alert("This movie does not have a valid video link.");
+  }
 
   currentMovie = movie;
+
   $("playerTitle").textContent = movie.title;
   $("playerDescription").textContent = movie.description || "";
-  $("playerContent").innerHTML = `<video id="movieVideoPlayer" controls autoplay playsinline poster="${escapeHTML(moviePoster(movie))}"><source src="${escapeHTML(videoURL)}"></video>`;
+
+  $("playerContent").innerHTML = `
+    <video id="movieVideoPlayer"
+      controls autoplay playsinline
+      poster="${escapeHTML(moviePoster(movie))}">
+      <source src="${escapeHTML(videoURL)}">
+    </video>
+  `;
+
   $("playerModal").style.display = "block";
-  $("trailerButton").classList.toggle("hidden", !safeURL(movie.trailer_url));
-  loadMovieRating(movie);
+  $("trailerButton").classList.toggle(
+    "hidden",
+    !safeURL(movie.trailer_url)
+  );
+
+  await loadMovieRating(movie);
 
   const video = $("movieVideoPlayer");
   const saved = getProgress(movie);
-  video.addEventListener("loadedmetadata", () => {
-    if (saved > 0 && saved < video.duration - 5) video.currentTime = saved;
+
+  video.addEventListener("loadedmetadata",() => {
+    if (saved > 0 && saved < video.duration - 5) {
+      video.currentTime = saved;
+    }
   });
-  video.addEventListener("timeupdate", () => saveProgress(movie, video.currentTime));
-  video.addEventListener("ended", () => {
-    saveProgress(movie, 0);
+
+  video.addEventListener("timeupdate",() => {
+    saveProgress(movie,video.currentTime,video.duration);
+  });
+
+  video.addEventListener("ended",() => {
+    saveProgress(movie,0,video.duration);
+    renderHome();
   });
 
   if (currentUser) {
-    const { error } = await db.from("movie_views").insert({
-      user_id: currentUser.id, movie_id: movie.id
+    const {error} = await db.from("movie_views").insert({
+      user_id:currentUser.id,
+      movie_id:movie.id
     });
-    if (error) console.warn("View not recorded:", error.message);
+
+    if (error) console.warn("View not recorded:",error.message);
   }
+
   renderHome();
 }
 
 function closePlayer() {
   const video = $("movieVideoPlayer");
+
   if (video) {
-    if (currentMovie && video.currentTime) saveProgress(currentMovie, video.currentTime);
+    if (currentMovie && video.currentTime) {
+      saveProgress(
+        currentMovie,
+        video.currentTime,
+        video.duration
+      );
+    }
+
     video.pause();
   }
+
   $("playerModal").style.display = "none";
   $("playerContent").innerHTML = "";
+  document.body.classList.remove("theater-mode");
+
+  renderHome();
 }
 
 function playTrailer() {
-  if (!currentMovie || !safeURL(currentMovie.trailer_url)) return;
+  if (!currentMovie) return;
+
   const url = safeURL(currentMovie.trailer_url);
-  $("playerContent").innerHTML = `<iframe src="${escapeHTML(url)}" title="Movie trailer" allowfullscreen></iframe>`;
+  if (!url) return;
+
+  $("playerContent").innerHTML = `
+    <iframe src="${escapeHTML(url)}"
+      title="Movie trailer"
+      allowfullscreen></iframe>
+  `;
 }
 
+// ============================================
+// RATINGS
+// ============================================
+
 async function loadMovieRating(movie) {
-  const list = ratings.filter(r => String(r.movie_id) === String(movie.id));
+  const list = ratings.filter(
+    r => String(r.movie_id) === String(movie.id)
+  );
+
   const average = averageRating(movie.id);
+
   $("ratingArea").innerHTML = `
-    <p>⭐ Average rating: ${average ? average.toFixed(1) : "Not rated yet"} (${list.length} ratings)</p>
+    <p>
+      ⭐ Average rating:
+      ${average ? average.toFixed(1) : "Not rated yet"}
+      (${list.length} ratings)
+    </p>
+
     ${currentUser ? `
       <label>Your rating</label>
       <select id="myRating">
@@ -544,67 +1301,136 @@ async function loadMovieRating(movie) {
         <option value="4">⭐⭐⭐⭐ 4</option>
         <option value="5">⭐⭐⭐⭐⭐ 5</option>
       </select>
-      <button class="primary" onclick="submitRating('${escapeHTML(movie.id)}')">Submit Rating</button>
-    ` : '<p class="muted">Sign in to rate this movie.</p>'}`;
+
+      <button class="primary"
+        onclick="submitRating('${escapeHTML(movie.id)}')">
+        Submit Rating
+      </button>
+    ` : '<p class="muted">Sign in to rate this movie.</p>'}
+  `;
+
   if (currentUser) {
-    const { data } = await db.from("ratings").select("rating")
-      .eq("user_id", currentUser.id).eq("movie_id", movie.id).maybeSingle();
-    if (data && $("myRating")) $("myRating").value = String(data.rating);
+    const {data} = await db.from("ratings")
+      .select("rating")
+      .eq("user_id",currentUser.id)
+      .eq("movie_id",movie.id)
+      .maybeSingle();
+
+    if (data && $("myRating")) {
+      $("myRating").value = String(data.rating);
+    }
   }
 }
 
 async function submitRating(id) {
   if (!currentUser) return alert("Sign in first.");
+
   const rating = Number($("myRating").value);
+
   if (!rating) return alert("Choose a rating.");
-  const { error } = await db.from("ratings").upsert({
-    user_id: currentUser.id, movie_id: id, rating
-  }, {onConflict:"user_id,movie_id"});
+
+  const {error} = await db.from("ratings").upsert({
+    user_id:currentUser.id,
+    movie_id:id,
+    rating
+  },{onConflict:"user_id,movie_id"});
+
   if (error) return alert(error.message);
+
   await loadRatings();
-  if (currentMovie) loadMovieRating(currentMovie);
+
+  if (currentMovie) {
+    await loadMovieRating(currentMovie);
+  }
+
   alert("Your rating was saved!");
 }
 
+// ============================================
+// PAGE NAVIGATION
+// ============================================
+
 function showPage(page) {
-  ["home","watchlist","family","coming","collections","account","owner"].forEach(p => {
-    $(p + "Page").classList.toggle("hidden", p !== page);
+  [
+    "home",
+    "watchlist",
+    "family",
+    "coming",
+    "collections",
+    "account",
+    "owner"
+  ].forEach(p => {
+    $(p + "Page").classList.toggle(
+      "hidden",
+      p !== page
+    );
   });
+
   if (page === "watchlist") loadWatchlist();
   if (page === "collections") loadCollections();
   if (page === "account") renderAccount();
-  if (page === "owner" && isOwner()) renderOwner();
-  if (page === "owner" && !isOwner()) showPage("home");
+
+  if (page === "owner") {
+    if (!isOwner()) {
+      showPage("home");
+      return;
+    }
+
+    renderOwner();
+  }
+
   window.scrollTo(0,0);
 }
+
+// ============================================
+// ACCOUNT AND AUTHENTICATION
+// ============================================
 
 async function renderAccount() {
   if (!currentUser) {
     $("accountInfo").innerHTML = `
       <h2>Sign In or Create an Account</h2>
-      <label>Email</label><input id="authEmail" type="email" placeholder="Your email">
-      <label>Password</label><input id="authPassword" type="password" placeholder="Your password">
+
+      <label>Email</label>
+      <input id="authEmail" type="email" placeholder="Your email">
+
+      <label>Password</label>
+      <input id="authPassword" type="password" placeholder="Your password">
+
       <button class="primary" onclick="login()">Sign In</button>
       <button class="secondary" onclick="signup()">Create Account</button>
-      <p class="muted">Use your own email and a password you haven't shared with anyone.</p>`;
+    `;
     return;
   }
 
-  const { data } = await db.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
-  const displayName = data?.display_name || currentUser.email;
+  const {data} = await db.from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
   $("accountInfo").innerHTML = `
-    <h2>Welcome, ${escapeHTML(displayName)}</h2>
+    <h2>Welcome, ${escapeHTML(data?.display_name || currentUser.email)}</h2>
     <p class="muted">${escapeHTML(currentUser.email)}</p>
-    <label>Display name</label><input id="displayName" value="${escapeHTML(data?.display_name || "")}">
+
+    <label>Display Name</label>
+    <input id="displayName"
+      value="${escapeHTML(data?.display_name || "")}">
+
     <button class="primary" onclick="saveProfile()">Save Profile</button>
-    <button class="secondary" onclick="logout()">Sign Out</button>`;
+    <button class="secondary" onclick="logout()">Sign Out</button>
+  `;
 }
 
 async function login() {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
-  const { error } = await db.auth.signInWithPassword({email,password});
+
+  const {error} = await db.auth.signInWithPassword({
+    email,password
+  });
+
   if (error) return alert(error.message);
+
   await refreshAuth();
   showPage("account");
 }
@@ -612,41 +1438,71 @@ async function login() {
 async function signup() {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
-  if (password.length < 8) return alert("Use a password with at least 8 characters.");
-  const { error } = await db.auth.signUp({email,password});
+
+  if (password.length < 8) {
+    return alert("Use a password with at least 8 characters.");
+  }
+
+  const {error} = await db.auth.signUp({
+    email,password
+  });
+
   if (error) return alert(error.message);
+
   alert("Account created! Check your email if confirmation is required.");
+
   await refreshAuth();
   showPage("account");
 }
 
 async function logout() {
-  const { error } = await db.auth.signOut();
+  const {error} = await db.auth.signOut();
+
   if (error) return alert(error.message);
+
   await refreshAuth();
   showPage("home");
 }
 
 async function saveProfile() {
   if (!currentUser) return;
+
   const display_name = $("displayName").value.trim();
-  const { error } = await db.from("profiles").upsert({
-    id: currentUser.id, display_name
+
+  const {error} = await db.from("profiles").upsert({
+    id:currentUser.id,
+    display_name
   });
+
   if (error) return alert(error.message);
+
   alert("Profile saved!");
   renderAccount();
 }
 
 async function refreshAuth() {
-  const { data } = await db.auth.getUser();
+  const {data} = await db.auth.getUser();
+
   currentUser = data?.user || null;
-  $("ownerNav").classList.toggle("hidden", !isOwner());
+
+  $("ownerNav").classList.toggle(
+    "hidden",
+    !isOwner()
+  );
+
   if (currentUser) {
-    const { error } = await db.from("profiles").upsert({id:currentUser.id}, {onConflict:"id", ignoreDuplicates:true});
-    if (error) console.warn("Profile setup:", error.message);
+    const {error} = await db.from("profiles").upsert(
+      {id:currentUser.id},
+      {onConflict:"id",ignoreDuplicates:true}
+    );
+
+    if (error) console.warn("Profile setup:",error.message);
   }
 }
+
+// ============================================
+// THEMES
+// ============================================
 
 function setTheme(theme) {
   const themes = {
@@ -655,21 +1511,43 @@ function setTheme(theme) {
     purple:["#170d24","#2c1940","#ffffff","#c78bff"],
     green:["#0d1b13","#1c3324","#ffffff","#71d99a"]
   };
+
   const t = themes[theme] || themes.classic;
+
   document.documentElement.style.setProperty("--bg",t[0]);
   document.documentElement.style.setProperty("--panel",t[1]);
   document.documentElement.style.setProperty("--text",t[2]);
   document.documentElement.style.setProperty("--accent",t[3]);
+
   localStorage.setItem("pp_theme",theme);
-  if (currentUser) db.from("profiles").update({theme}).eq("id",currentUser.id);
+
+  if (currentUser) {
+    db.from("profiles")
+      .update({theme})
+      .eq("id",currentUser.id);
+  }
 }
 
 function loadTheme() {
   setTheme(localStorage.getItem("pp_theme") || "classic");
 }
 
+// ============================================
+// OWNER MOVIE MANAGER
+// ============================================
+
 function clearMovieForm() {
-  ["editId","movieTitle","movieGenre","moviePoster","movieVideo","movieTrailer","movieRelease","movieDescription"].forEach(id => $(id).value = "");
+  [
+    "editId",
+    "movieTitle",
+    "movieGenre",
+    "moviePoster",
+    "movieVideo",
+    "movieTrailer",
+    "movieRelease",
+    "movieDescription"
+  ].forEach(id => $(id).value = "");
+
   $("movieFamily").checked = false;
   $("movieFeatured").checked = false;
   $("movieFormTitle").textContent = "➕ Add a Movie";
@@ -677,25 +1555,28 @@ function clearMovieForm() {
 
 async function saveMovie() {
   if (!isOwner()) return alert("Owner access required.");
+
   const title = $("movieTitle").value.trim();
   const video_url = safeURL($("movieVideo").value.trim());
-  if (!title || !video_url) return alert("Enter a movie title and a valid HTTPS video link.");
 
-  const poster_url = safeURL($("moviePoster").value.trim()) || null;
-  const trailer_url = safeURL($("movieTrailer").value.trim()) || null;
+  if (!title || !video_url) {
+    return alert("Enter a title and a valid HTTPS video link.");
+  }
+
   const movie = {
     title,
-    genre: $("movieGenre").value.trim() || null,
-    description: $("movieDescription").value.trim(),
+    genre:$("movieGenre").value.trim() || null,
+    description:$("movieDescription").value.trim(),
     video_url,
-    poster_url,
-    trailer_url,
-    release_date: $("movieRelease").value || null,
-    is_family_friendly: $("movieFamily").checked,
-    is_featured: $("movieFeatured").checked
+    poster_url:safeURL($("moviePoster").value.trim()) || null,
+    trailer_url:safeURL($("movieTrailer").value.trim()) || null,
+    release_date:$("movieRelease").value || null,
+    is_family_friendly:$("movieFamily").checked,
+    is_featured:$("movieFeatured").checked
   };
 
   const id = $("editId").value;
+
   const result = id
     ? await db.from("movies").update(movie).eq("id",id)
     : await db.from("movies").insert(movie);
@@ -707,13 +1588,20 @@ async function saveMovie() {
 
   $("ownerMessage").textContent = "Movie saved!";
   clearMovieForm();
+
   await loadMovies();
+  renderOwner();
 }
 
 function editMovie(id) {
   if (!isOwner()) return;
-  const m = movies.find(x => String(x.id) === String(id));
+
+  const m = movies.find(
+    x => String(x.id) === String(id)
+  );
+
   if (!m) return;
+
   $("editId").value = m.id;
   $("movieTitle").value = m.title || "";
   $("movieGenre").value = m.genre || "";
@@ -724,64 +1612,114 @@ function editMovie(id) {
   $("movieDescription").value = m.description || "";
   $("movieFamily").checked = !!m.is_family_friendly;
   $("movieFeatured").checked = !!m.is_featured;
+
   $("movieFormTitle").textContent = "✏️ Edit Movie";
+
   window.scrollTo(0,0);
 }
 
 async function deleteMovie(id) {
   if (!isOwner() || !confirm("Delete this movie?")) return;
-  const { error } = await db.from("movies").delete().eq("id",id);
+
+  const {error} = await db.from("movies")
+    .delete()
+    .eq("id",id);
+
   if (error) return alert(error.message);
+
   await loadMovies();
   await loadRatings();
+  renderOwner();
 }
 
 async function renderOwner() {
   if (!isOwner()) return;
-  renderRow("manageMovies", movies);
+
   $("manageMovies").innerHTML = movies.map(m => `
     <article class="movie">
-      <img class="poster" src="${escapeHTML(moviePoster(m))}" alt="">
+      <img class="poster"
+        src="${escapeHTML(moviePoster(m))}"
+        alt="${escapeHTML(m.title)}">
+
       <div class="movie-info">
         <h3>${escapeHTML(m.title)}</h3>
-        <button class="secondary" onclick="editMovie('${escapeHTML(m.id)}')">Edit</button>
-        <button class="danger" onclick="deleteMovie('${escapeHTML(m.id)}')">Delete</button>
+
+        <button class="secondary"
+          onclick="editMovie('${escapeHTML(m.id)}')">
+          Edit
+        </button>
+
+        <button class="danger"
+          onclick="deleteMovie('${escapeHTML(m.id)}')">
+          Delete
+        </button>
       </div>
-    </article>`).join("");
+    </article>
+  `).join("");
 
   $("statMovies").textContent = movies.length;
   $("statRatings").textContent = ratings.length;
-  $("statUsers").textContent = currentUser ? "Signed in" : "—";
+  $("statUsers").textContent = "Signed in";
 
-  const { count, error } = await db.from("movie_views").select("*",{count:"exact",head:true});
+  const {count,error} = await db.from("movie_views")
+    .select("*",{count:"exact",head:true});
+
   $("statViews").textContent = error ? "—" : (count ?? 0);
+
+  renderHomepageEditor();
+  renderCollections();
 }
+
+// ============================================
+// START WEBSITE
+// ============================================
 
 async function init() {
   if (SUPABASE_KEY.includes("PASTE_YOUR")) {
-    message("Add your existing Supabase Publishable Key in the code first.");
+    message("Add your existing Supabase Publishable Key in the code.");
+    hideLoadingScreen();
     return;
   }
+
   if (OWNER_UID.includes("PASTE_YOUR")) {
-    message("Add your owner UID in the code to enable the owner dashboard.");
+    message("Add your owner UID to enable the Owner Dashboard.");
   } else {
     message("Connecting to Popcorn Plus MAX...");
   }
 
   loadTheme();
+
   await refreshAuth();
-  await Promise.all([loadMovies(),loadRatings(),loadCollections()]);
+
+  await Promise.all([
+    loadMovies(),
+    loadRatings(),
+    loadCollections()
+  ]);
+
   await loadWatchlist();
 
-  if (isOwner()) $("ownerNav").classList.remove("hidden");
+  if (isOwner()) {
+    $("ownerNav").classList.remove("hidden");
+    renderOwner();
+  }
+
   message("🍿 Popcorn Plus MAX is ready!");
 
-  db.auth.onAuthStateChange(async () => {
-    await refreshAuth();
-    await loadWatchlist();
-    if (isOwner()) $("ownerNav").classList.remove("hidden");
-    else $("ownerNav").classList.add("hidden");
+  db.auth.onAuthStateChange(() => {
+    setTimeout(async () => {
+      await refreshAuth();
+      await loadWatchlist();
+
+      if (isOwner()) {
+        $("ownerNav").classList.remove("hidden");
+      } else {
+        $("ownerNav").classList.add("hidden");
+      }
+    },0);
   });
+
+  hideLoadingScreen();
 }
 
 init();
