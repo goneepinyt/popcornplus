@@ -2532,6 +2532,291 @@ init = async function() {
   await ppEnhanceStart();
 };
 
+// ============================================
+// POPCORN PLUS MAX - CINEMATIC MOVIE INTRO
+// ============================================
+
+let ppMovieIntroTimer = null;
+let ppMovieIntroCallback = null;
+let ppMovieIntroBusy = false;
+
+function ppInstallMovieIntroStyles() {
+  if (document.getElementById("ppMovieIntroStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "ppMovieIntroStyles";
+
+  style.textContent = `
+    #ppMovieIntro {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: #030304;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity .45s ease;
+    }
+
+    #ppMovieIntro .pp-intro-glow {
+      position: absolute;
+      width: 65vw;
+      height: 65vw;
+      max-width: 600px;
+      max-height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        #ff202044 0%,
+        #a0000022 40%,
+        transparent 70%
+      );
+      animation: ppGlowPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    #ppMovieIntro .pp-intro-light {
+      position: absolute;
+      width: 150%;
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        #ff2020,
+        #ffffff,
+        #ff2020,
+        transparent
+      );
+      box-shadow: 0 0 25px #ff2020;
+      transform: rotate(-25deg) scaleX(0);
+      animation: ppLightSweep 1.25s .45s ease-out forwards;
+    }
+
+    #ppMovieIntro .pp-intro-logo {
+      position: relative;
+      z-index: 2;
+      font-family: Arial, sans-serif;
+      font-size: clamp(150px, 28vw, 290px);
+      line-height: 1;
+      font-weight: 1000;
+      color: #ff2020;
+      text-shadow:
+        0 0 12px #ff2020,
+        0 0 40px #ff1010,
+        0 0 90px #a00000;
+      transform: scale(.15);
+      opacity: 0;
+      animation: ppLogoReveal 1.05s .15s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+
+    #ppMovieIntro .pp-intro-title {
+      z-index: 2;
+      margin-top: 12px;
+      color: white;
+      font-size: clamp(19px, 4vw, 30px);
+      font-weight: 900;
+      letter-spacing: .35em;
+      text-align: center;
+      opacity: 0;
+      animation: ppTitleReveal .65s 1s ease forwards;
+    }
+
+    #ppMovieIntro .pp-intro-subtitle {
+      z-index: 2;
+      color: #aaa;
+      margin-top: 12px;
+      letter-spacing: .15em;
+      font-size: 12px;
+      opacity: 0;
+      animation: ppTitleReveal .6s 1.25s ease forwards;
+    }
+
+    #ppMovieIntro .pp-skip-animation {
+      position: absolute;
+      bottom: 35px;
+      right: 30px;
+      z-index: 5;
+      background: #ffffff18;
+      border: 1px solid #ffffff66;
+      color: white;
+      padding: 11px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #ppMovieIntro .pp-skip-animation:hover {
+      background: #ffffff35;
+    }
+
+    @keyframes ppLogoReveal {
+      0% { opacity: 0; transform: scale(.15) rotate(-12deg); }
+      65% { opacity: 1; transform: scale(1.12) rotate(3deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @keyframes ppTitleReveal {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes ppLightSweep {
+      0% { transform: rotate(-25deg) scaleX(0); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: rotate(-25deg) scaleX(1); opacity: 0; }
+    }
+
+    @keyframes ppGlowPulse {
+      from { transform: scale(.85); opacity: .5; }
+      to { transform: scale(1.15); opacity: 1; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      #ppMovieIntro *,
+      #ppMovieIntro *::before,
+      #ppMovieIntro *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function ppFinishMovieIntro() {
+  if (!ppMovieIntroBusy) return;
+
+  ppMovieIntroBusy = false;
+  clearTimeout(ppMovieIntroTimer);
+
+  const screen = document.getElementById("ppMovieIntro");
+  if (screen) screen.remove();
+
+  const callback = ppMovieIntroCallback;
+  ppMovieIntroCallback = null;
+
+  if (callback) callback();
+}
+
+function ppShowMovieIntro(callback) {
+  ppInstallMovieIntroStyles();
+
+  if (ppMovieIntroBusy) return;
+
+  ppMovieIntroBusy = true;
+  ppMovieIntroCallback = callback;
+
+  const screen = document.createElement("div");
+  screen.id = "ppMovieIntro";
+
+  screen.innerHTML = `
+    <div class="pp-intro-glow"></div>
+    <div class="pp-intro-light"></div>
+    <div class="pp-intro-logo">P</div>
+    <div class="pp-intro-title">POPCORN PLUS MAX</div>
+    <div class="pp-intro-subtitle">YOUR MOVIE NIGHT STARTS HERE</div>
+    <button class="pp-skip-animation"
+      onclick="ppFinishMovieIntro()">
+      Skip Animation ⏭
+    </button>
+  `;
+
+  document.body.appendChild(screen);
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  ppMovieIntroTimer = setTimeout(
+    ppFinishMovieIntro,
+    reduceMotion ? 100 : 2500
+  );
+}
+
+// Replace the original Play function.
+// The movie starts after the cinematic intro.
+
+function playMovie(id) {
+  const movie = movies.find(
+    m => String(m.id) === String(id)
+  );
+
+  if (!movie) return;
+
+  const videoURL = safeURL(movie.video_url);
+
+  if (!videoURL) {
+    return alert("This movie does not have a valid video link.");
+  }
+
+  if (ppMovieIntroBusy) return;
+
+  ppShowMovieIntro(() => {
+    ppStartMoviePlayback(movie, videoURL);
+  });
+}
+
+// Original movie player behavior, kept intact.
+
+async function ppStartMoviePlayback(movie, videoURL) {
+  currentMovie = movie;
+
+  $("playerTitle").textContent = movie.title;
+  $("playerDescription").textContent = movie.description || "";
+
+  $("playerContent").innerHTML = `
+    <video id="movieVideoPlayer" controls autoplay playsinline
+      poster="${escapeHTML(moviePoster(movie))}">
+      <source src="${escapeHTML(videoURL)}">
+    </video>
+  `;
+
+  $("playerModal").style.display = "block";
+
+  $("trailerButton").classList.toggle(
+    "hidden",
+    !safeURL(movie.trailer_url)
+  );
+
+  await loadMovieRating(movie);
+  showSimilarMovies(movie);
+
+  const video = $("movieVideoPlayer");
+  const saved = getProgress(movie);
+
+  video.addEventListener("loadedmetadata", () => {
+    if (saved > 0 && saved < video.duration - 5) {
+      video.currentTime = saved;
+    }
+  });
+
+  video.addEventListener("timeupdate", () => {
+    saveProgress(movie, video.currentTime, video.duration);
+  });
+
+  video.addEventListener("ended", () => {
+    saveProgress(movie, 0, video.duration);
+    renderHome();
+  });
+
+  if (currentUser) {
+    const {error} = await db.from("movie_views").insert({
+      user_id: currentUser.id,
+      movie_id: movie.id
+    });
+
+    if (error) {
+      console.warn("View not recorded:", error.message);
+    }
+  }
+
+  renderHome();
+}
+
 init();
 </script>
 </body>
