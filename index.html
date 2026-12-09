@@ -301,6 +301,30 @@ body.theater-mode .player-box {
 }
 body.theater-mode video {max-height:82vh}
 
+/* CINEMATIC MODE + INTRO */
+body.cinematic-mode {scroll-behavior:smooth}
+body.cinematic-mode header {background:#08080deF;box-shadow:0 8px 35px #0008}
+body.cinematic-mode .hero {box-shadow:0 20px 65px #0009;animation:cinemaHeroIn .8s ease both}
+body.cinematic-mode .section {animation:cinemaSectionIn .65s ease both}
+body.cinematic-mode .movie {transition:transform .35s ease,box-shadow .35s ease,filter .35s ease}
+body.cinematic-mode .movie:hover {transform:translateY(-10px) scale(1.035);filter:saturate(1.15)}
+@keyframes cinemaHeroIn {from{opacity:0;transform:scale(.975) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes cinemaSectionIn {from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#cinematicIntro {position:fixed;inset:0;z-index:2000;background:radial-gradient(ellipse at center,#30200a 0%,#09090d 62%,#000 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;animation:introFade .55s ease both}
+#cinematicIntro .intro-popcorn {font-size:clamp(65px,12vw,120px);animation:introPop .9s ease-in-out infinite alternate}
+#cinematicIntro h1 {font-size:clamp(28px,6vw,58px);letter-spacing:.12em;color:var(--accent);margin:12px 15px;text-shadow:0 0 35px #ffb80088;animation:introTitle 1s ease both}
+#cinematicIntro p {color:#eee;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+#cinematicIntro button {margin-top:22px}
+@keyframes introFade {from{opacity:0}to{opacity:1}}
+@keyframes introPop {from{transform:translateY(8px) rotate(-8deg) scale(.94)}to{transform:translateY(-12px) rotate(8deg) scale(1.06)}}
+@keyframes introTitle {from{opacity:0;letter-spacing:.35em;transform:translateY(18px)}to{opacity:1;letter-spacing:.12em;transform:translateY(0)}}
+#maintenanceOverlay {position:fixed;inset:0;z-index:1500;background:#08080df5;display:none;align-items:center;justify-content:center;text-align:center;padding:25px}
+#maintenanceOverlay .maintenance-card {max-width:520px;background:#1b1b23;border:1px solid #5a4820;border-radius:18px;padding:35px;box-shadow:0 20px 70px #000b}
+#maintenanceOverlay h1 {color:var(--accent)}
+#maintenanceOverlay .maintenance-icon {font-size:65px}
+.link-check-result {padding:10px 12px;border-radius:8px;background:#292933;margin:8px 0;overflow-wrap:anywhere}
+.link-check-result small {display:block;color:#aaa;margin-top:4px}
+
 @media(max-width:600px) {
   header {gap:10px}
   .hero {min-height:260px;padding:20px}
@@ -314,6 +338,14 @@ body.theater-mode video {max-height:82vh}
 
 <div id="floatingPopcornLayer" aria-hidden="true"></div>
 
+<div id="maintenanceOverlay" aria-live="polite">
+  <div class="maintenance-card">
+    <div class="maintenance-icon">🍿</div>
+    <h1>We'll Be Right Back!</h1>
+    <p>Popcorn Plus MAX is getting a few things ready. Please check back soon.</p>
+  </div>
+</div>
+
 <div id="loadingScreen">
   <div class="popcorn">🍿</div>
   <h1>POPCORN PLUS MAX</h1>
@@ -323,6 +355,7 @@ body.theater-mode video {max-height:82vh}
 
 <header>
   <div class="logo">🍿 POPCORN PLUS MAX</div>
+  <button class="secondary" id="cinematicToggle" onclick="toggleCinematicMode()">🎞️ Cinematic: Off</button>
   <button class="secondary sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Sound: On</button>
   <nav>
     <button onclick="showPage('home')">Home</button>
@@ -520,6 +553,22 @@ body.theater-mode video {max-height:82vh}
     <div id="ownerCollections"></div>
   </div>
 
+  <!-- MAINTENANCE MODE -->
+  <div class="panel">
+    <h2>🛠️ Maintenance Mode</h2>
+    <p class="muted">Temporarily show visitors a maintenance screen. You can still use the site while signed in as the owner.</p>
+    <p id="maintenanceStatus">Checking maintenance status...</p>
+    <button class="secondary" id="maintenanceToggle" onclick="toggleMaintenanceMode()">Enable Maintenance Mode</button>
+  </div>
+
+  <!-- BROKEN LINK CHECKER -->
+  <div class="panel">
+    <h2>🔎 Video Link Checker</h2>
+    <p class="muted">Checks movie video links where the hosting site allows browser checks. Some hosts block checks, so those links will be marked unverified rather than broken.</p>
+    <button class="primary" id="linkCheckButton" onclick="checkMovieLinks()">Check Movie Links</button>
+    <div id="linkCheckResults" aria-live="polite"></div>
+  </div>
+
   <!-- MOVIE MANAGER -->
   <div class="panel">
     <h2>🎞️ Manage Movies</h2>
@@ -535,6 +584,7 @@ body.theater-mode video {max-height:82vh}
       🎥 Theater Mode
     </button>
     <button class="secondary" onclick="closePlayer()">✕ Close</button>
+    <button class="secondary hidden" id="skipIntroButton" onclick="skipIntro()">⏭ Skip Intro (+90s)</button>
 
     <h2 id="playerTitle">Movie</h2>
     <div id="playerContent"></div>
@@ -554,6 +604,7 @@ body.theater-mode video {max-height:82vh}
 // SUPABASE SETTINGS
 // ============================================
 
+// Replace these with the same values already in your old index.html.
 const SUPABASE_URL = "https://bxfxeyshmfzrmzzpzfem.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2ilJIF5kTXGOuqhB4IsAiw_GY7j0UpZ";
 const OWNER_UID = "d15ebed6-4120-413f-8f16-bb3d057096e2";
@@ -572,6 +623,8 @@ let featuredMovie = null;
 let activeGenre = "All";
 let soundEnabled = localStorage.getItem("pp_sound") !== "off";
 let selectedAvatar = "🍿";
+let maintenanceMode = false;
+let cinematicMode = localStorage.getItem("pp_cinematic") === "on";
 const avatarChoices = ["🍿","😎","🐱","🐼","🦊","🐸","🦄","🚀","⭐","🎬"];
 
 const $ = id => document.getElementById(id);
@@ -730,6 +783,143 @@ function isOwner() {
   return !!currentUser &&
     OWNER_UID !== "PASTE_YOUR_OWNER_UID_HERE" &&
     currentUser.id === OWNER_UID;
+}
+
+// ============================================
+// CINEMATIC INTRO + MODE
+// ============================================
+
+function applyCinematicMode() {
+  document.body.classList.toggle("cinematic-mode", cinematicMode);
+  const button = $("cinematicToggle");
+  if (button) button.textContent = cinematicMode ? "🎞️ Cinematic: On" : "🎞️ Cinematic: Off";
+}
+
+function playCinematicIntro(force = false) {
+  if (!force && sessionStorage.getItem("pp_intro_seen") === "yes") return;
+  if (document.getElementById("cinematicIntro")) return;
+  sessionStorage.setItem("pp_intro_seen", "yes");
+  const intro = document.createElement("div");
+  intro.id = "cinematicIntro";
+  intro.innerHTML = `
+    <div class="intro-popcorn">🍿</div>
+    <h1>POPCORN PLUS MAX</h1>
+    <p>Your movie night starts here</p>
+    <button class="primary" onclick="closeCinematicIntro()">Let's Watch</button>
+  `;
+  document.body.appendChild(intro);
+  window.setTimeout(() => { if (intro.isConnected) closeCinematicIntro(); }, 3200);
+}
+
+function closeCinematicIntro() {
+  const intro = document.getElementById("cinematicIntro");
+  if (!intro) return;
+  intro.style.opacity = "0";
+  intro.style.transition = "opacity .45s ease";
+  window.setTimeout(() => intro.remove(), 460);
+}
+
+function toggleCinematicMode() {
+  cinematicMode = !cinematicMode;
+  localStorage.setItem("pp_cinematic", cinematicMode ? "on" : "off");
+  applyCinematicMode();
+  playUISound("click");
+  if (cinematicMode) playCinematicIntro(true);
+}
+
+// ============================================
+// MAINTENANCE MODE (SHARED THROUGH SUPABASE)
+// Requires the site_settings table SQL supplied with this upgrade.
+// ============================================
+
+function showMaintenanceOverlay() {
+  const overlay = $("maintenanceOverlay");
+  if (overlay) overlay.style.display = maintenanceMode && !isOwner() ? "flex" : "none";
+}
+
+async function loadMaintenanceMode() {
+  const {data,error} = await db.from("site_settings")
+    .select("value")
+    .eq("key","maintenance_mode")
+    .maybeSingle();
+  if (error) {
+    console.warn("Maintenance setting unavailable. Run the included SQL setup:",error.message);
+    maintenanceMode = false;
+  } else {
+    maintenanceMode = data?.value === true || data?.value === "true";
+  }
+  updateMaintenanceControls();
+  showMaintenanceOverlay();
+}
+
+function updateMaintenanceControls() {
+  const status = $("maintenanceStatus");
+  const button = $("maintenanceToggle");
+  if (status) status.textContent = maintenanceMode ? "Status: ON — visitors see the maintenance screen." : "Status: OFF — the website is public.";
+  if (button) button.textContent = maintenanceMode ? "Turn Maintenance Mode Off" : "Enable Maintenance Mode";
+}
+
+async function toggleMaintenanceMode() {
+  if (!isOwner()) return alert("Owner access required.");
+  const next = !maintenanceMode;
+  if (next && !confirm("Turn on maintenance mode for all visitors? You will still be able to use the site as the owner.")) return;
+  const {error} = await db.from("site_settings").upsert({
+    key:"maintenance_mode",
+    value:next
+  },{onConflict:"key"});
+  if (error) return alert("Could not update maintenance mode. Make sure you ran the SQL setup. " + error.message);
+  maintenanceMode = next;
+  updateMaintenanceControls();
+  showMaintenanceOverlay();
+  message(maintenanceMode ? "Maintenance mode is ON." : "Maintenance mode is OFF.");
+}
+
+// ============================================
+// VIDEO LINK CHECKER
+// ============================================
+
+async function checkMovieLinks() {
+  if (!isOwner()) return alert("Owner access required.");
+  const button = $("linkCheckButton");
+  const results = $("linkCheckResults");
+  button.disabled = true;
+  button.textContent = "Checking links...";
+  results.innerHTML = "<p class='muted'>Checking movie links. This can take a little while...</p>";
+  const rows = [];
+  for (const movie of movies) {
+    const url = safeURL(movie.video_url);
+    if (!url) {
+      rows.push({title:movie.title,status:"Invalid or missing URL",detail:"Add a valid HTTPS video link."});
+      continue;
+    }
+    try {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(),7000);
+      const response = await fetch(url,{method:"HEAD",mode:"cors",redirect:"follow",signal:controller.signal});
+      window.clearTimeout(timeout);
+      if (response.ok) rows.push({title:movie.title,status:"Reachable",detail:"The host responded with HTTP " + response.status + "."});
+      else if (response.status === 405 || response.status === 403) rows.push({title:movie.title,status:"Unverified",detail:"The host blocks this kind of check (HTTP " + response.status + "). Try playing it on the site."});
+      else rows.push({title:movie.title,status:"Possible problem",detail:"The host responded with HTTP " + response.status + "."});
+    } catch (error) {
+      rows.push({title:movie.title,status:"Unverified",detail:"The host may block browser link checks, or the request timed out. Test playback manually."});
+    }
+  }
+  results.innerHTML = rows.length ? rows.map(row => `
+    <div class="link-check-result">
+      <strong>${escapeHTML(row.title)}</strong> — ${escapeHTML(row.status)}
+      <small>${escapeHTML(row.detail)}</small>
+    </div>
+  `).join("") : "<p class='muted'>No movies to check yet.</p>";
+  button.disabled = false;
+  button.textContent = "Check Movie Links Again";
+}
+
+function skipIntro() {
+  const video = $("movieVideoPlayer");
+  if (!video || !Number.isFinite(video.duration)) return;
+  video.currentTime = Math.min(video.currentTime + 90,Math.max(0,video.duration - 1));
+  video.play().catch(() => {});
+  $("skipIntroButton").classList.add("hidden");
 }
 
 // ============================================
@@ -1386,6 +1576,7 @@ async function playMovie(id) {
   `;
 
   $("playerModal").style.display = "block";
+  $("skipIntroButton").classList.remove("hidden");
   $("trailerButton").classList.toggle(
     "hidden",
     !safeURL(movie.trailer_url)
@@ -1448,6 +1639,7 @@ function closePlayer() {
 
 function playTrailer() {
   if (!currentMovie) return;
+  $("skipIntroButton").classList.add("hidden");
 
   const url = safeURL(currentMovie.trailer_url);
   if (!url) return;
@@ -1861,6 +2053,7 @@ async function renderOwner() {
 
   renderHomepageEditor();
   renderCollections();
+  updateMaintenanceControls();
 }
 
 // ============================================
@@ -1870,11 +2063,11 @@ async function renderOwner() {
 async function init() {
   createFloatingPopcorn();
   setSoundButton();
+  applyCinematicMode();
   rotateLoadingMessage();
 
-  if (SUPABASE_URL.includes("PASTE_YOUR") ||
-      SUPABASE_KEY.includes("PASTE_YOUR")) {
-    message("Add your existing Supabase settings in the code.");
+  if (SUPABASE_KEY.includes("PASTE_YOUR")) {
+    message("Add your existing Supabase Publishable Key in the code.");
     hideLoadingScreen();
     return;
   }
@@ -1888,6 +2081,7 @@ async function init() {
   loadTheme();
 
   await refreshAuth();
+  await loadMaintenanceMode();
 
   await Promise.all([
     loadMovies(),
@@ -1918,6 +2112,7 @@ async function init() {
   });
 
   hideLoadingScreen();
+  window.setTimeout(() => playCinematicIntro(false),550);
 }
 
 init();
