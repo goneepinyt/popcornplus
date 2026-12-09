@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -108,6 +107,47 @@ main {padding:20px 4% 60px}
   border-radius:10px;
   overflow:hidden;
   min-width:0;
+  transform:translateY(0);
+  transition:transform .25s ease, box-shadow .25s ease;
+  will-change:transform;
+}
+.movie:hover {
+  transform:translateY(-7px) scale(1.025);
+  box-shadow:0 14px 30px #0009, 0 0 0 1px #ffb80055;
+}
+.movie:hover .poster {filter:brightness(1.12);transform:scale(1.035)}
+.movie .poster {transition:transform .35s ease,filter .35s ease}
+.movie-info button {font-size:12px}
+.favorite-btn.is-favorite {background:#7d243d;color:#fff}
+.floating-popcorn {
+  position:fixed;z-index:0;pointer-events:none;opacity:.13;
+  font-size:24px;animation:floatPopcorn linear infinite;
+}
+@keyframes floatPopcorn {
+  0% {transform:translate3d(0,110vh,0) rotate(0deg)}
+  100% {transform:translate3d(35px,-15vh,0) rotate(360deg)}
+}
+body > header, body > main, body > footer {position:relative;z-index:1}
+#loadingScreen .loading-track {
+  width:min(260px,70vw);height:7px;border-radius:20px;
+  background:#333;overflow:hidden;margin-top:12px;
+}
+#loadingScreen .loading-track span {
+  display:block;width:35%;height:100%;background:var(--accent);
+  border-radius:20px;animation:loadingSweep 1.15s ease-in-out infinite alternate;
+}
+@keyframes loadingSweep {from{transform:translateX(-5%)}to{transform:translateX(190%)}}
+.avatar-picker {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.avatar-choice {font-size:25px;background:#30303a;border:2px solid transparent;border-radius:10px;padding:8px}
+.avatar-choice.selected {border-color:var(--accent)}
+.profile-avatar {font-size:42px;vertical-align:middle;margin-right:8px}
+.similar-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}
+.similar-item {background:#292933;border-radius:8px;padding:8px;cursor:pointer}
+.similar-item img {width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+.similar-item p {font-size:12px;margin:6px 0 0}
+.sound-toggle {margin-left:auto}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 .poster {
   width:100%;
@@ -272,17 +312,22 @@ body.theater-mode video {max-height:82vh}
 
 <body>
 
+<div id="floatingPopcornLayer" aria-hidden="true"></div>
+
 <div id="loadingScreen">
   <div class="popcorn">🍿</div>
   <h1>POPCORN PLUS MAX</h1>
-  <p>Preparing your movie night...</p>
+  <p id="loadingMessage">Preparing your movie night...</p>
+  <div class="loading-track"><span></span></div>
 </div>
 
 <header>
   <div class="logo">🍿 POPCORN PLUS MAX</div>
+  <button class="secondary sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Sound: On</button>
   <nav>
     <button onclick="showPage('home')">Home</button>
     <button onclick="showPage('watchlist')">My List</button>
+    <button onclick="showPage('favorites')">❤️ Favorites</button>
     <button onclick="showPage('family')">Family Zone</button>
     <button onclick="showPage('coming')">Coming Soon</button>
     <button onclick="showPage('collections')">Collections</button>
@@ -347,6 +392,12 @@ body.theater-mode video {max-height:82vh}
 <section id="watchlistPage" class="hidden">
   <h1>❤️ My Watchlist</h1>
   <div id="watchlistMovies" class="movie-grid"></div>
+</section>
+
+<!-- FAVORITES -->
+<section id="favoritesPage" class="hidden">
+  <h1>❤️ Favorite Movies</h1>
+  <div id="favoriteMovies" class="movie-grid"></div>
 </section>
 
 <!-- FAMILY -->
@@ -489,7 +540,8 @@ body.theater-mode video {max-height:82vh}
     <div id="playerContent"></div>
     <p id="playerDescription" class="muted"></p>
     <div id="ratingArea"></div>
-    <button class="secondary" id="trailerButton" onclick="playTrailer">
+    <div class="panel"><h3>🎯 Similar Movies</h3><div id="similarMovies" class="similar-grid"></div></div>
+    <button class="secondary" id="trailerButton" onclick="playTrailer()">
       Watch Trailer
     </button>
   </div>
@@ -502,12 +554,8 @@ body.theater-mode video {max-height:82vh}
 // SUPABASE SETTINGS
 // ============================================
 
-const SUPABASE_URL = "https://bxfxeyshmfzrmzzpzfem.supabase.co";
-
-// Put your existing Supabase Publishable Key here.
+const SUPABASE_URL = "https://bxfxeyshmfzrmzzpzfem.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_2ilJIF5kTXGOuqhB4IsAiw_GY7j0UpZ";
-
-// Put your own Supabase Auth user UID here.
 const OWNER_UID = "d15ebed6-4120-413f-8f16-bb3d057096e2";
 
 const db = window.supabase.createClient(
@@ -522,6 +570,9 @@ let currentUser = null;
 let currentMovie = null;
 let featuredMovie = null;
 let activeGenre = "All";
+let soundEnabled = localStorage.getItem("pp_sound") !== "off";
+let selectedAvatar = "🍿";
+const avatarChoices = ["🍿","😎","🐱","🐼","🦊","🐸","🦄","🚀","⭐","🎬"];
 
 const $ = id => document.getElementById(id);
 
@@ -546,6 +597,133 @@ function safeURL(value) {
 
 function message(text) {
   $("status").textContent = text;
+}
+
+// ============================================
+// NEW MAX FEATURES: POPCORN, SOUND, FAVORITES
+// ============================================
+
+function createFloatingPopcorn() {
+  const layer = $("floatingPopcornLayer");
+  if (!layer || layer.childElementCount) return;
+  for (let i = 0; i < 13; i++) {
+    const piece = document.createElement("span");
+    piece.className = "floating-popcorn";
+    piece.textContent = ["🍿","🍿","✨"][i % 3];
+    piece.style.left = (4 + Math.random() * 92) + "%";
+    piece.style.animationDuration = (15 + Math.random() * 20) + "s";
+    piece.style.animationDelay = (-Math.random() * 25) + "s";
+    piece.style.fontSize = (17 + Math.random() * 17) + "px";
+    layer.appendChild(piece);
+  }
+}
+
+function setSoundButton() {
+  const button = $("soundToggle");
+  if (button) button.textContent = soundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+}
+
+function playUISound(kind = "click") {
+  if (!soundEnabled) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(kind === "favorite" ? 740 : 520, now);
+    oscillator.frequency.exponentialRampToValueAtTime(kind === "favorite" ? 980 : 360, now + 0.09);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    oscillator.start(now);
+    oscillator.stop(now + 0.14);
+    oscillator.onended = () => ctx.close();
+  } catch (e) {
+    console.warn("Sound is unavailable:", e);
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem("pp_sound", soundEnabled ? "on" : "off");
+  setSoundButton();
+  playUISound();
+}
+
+function getFavoriteIds() {
+  try { return JSON.parse(localStorage.getItem("pp_favorites") || "[]").map(String); }
+  catch { return []; }
+}
+
+function toggleFavorite(id) {
+  const favorites = getFavoriteIds();
+  const key = String(id);
+  const updated = favorites.includes(key) ? favorites.filter(x => x !== key) : [...favorites, key];
+  localStorage.setItem("pp_favorites", JSON.stringify(updated));
+  playUISound("favorite");
+  renderHome();
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const target = $("favoriteMovies");
+  if (!target) return;
+  const favorites = getFavoriteIds();
+  const list = movies.filter(m => favorites.includes(String(m.id)));
+  renderRow("favoriteMovies", list);
+}
+
+function getAvatar() {
+  if (!currentUser) return localStorage.getItem("pp_avatar_guest") || "🍿";
+  return localStorage.getItem("pp_avatar_" + currentUser.id) || "🍿";
+}
+
+function saveAvatar(avatar) {
+  selectedAvatar = avatar;
+  if (currentUser) localStorage.setItem("pp_avatar_" + currentUser.id, avatar);
+  else localStorage.setItem("pp_avatar_guest", avatar);
+  renderAccount();
+}
+
+function renderAvatarPicker() {
+  selectedAvatar = getAvatar();
+  return `<div class="avatar-picker">${avatarChoices.map(avatar => `
+    <button type="button" class="avatar-choice ${selectedAvatar === avatar ? "selected" : ""}"
+      onclick="saveAvatar('${avatar}')" aria-label="Choose avatar ${avatar}">${avatar}</button>
+  `).join("")}</div>`;
+}
+
+function showSimilarMovies(movie) {
+  const target = $("similarMovies");
+  if (!target || !movie) return;
+  const sameGenre = movies.filter(m =>
+    String(m.id) !== String(movie.id) &&
+    movie.genre && m.genre &&
+    m.genre.toLowerCase() === movie.genre.toLowerCase()
+  );
+  const suggestions = (sameGenre.length ? sameGenre : movies.filter(m => String(m.id) !== String(movie.id))).slice(0, 6);
+  target.innerHTML = suggestions.length ? suggestions.map(m => `
+    <div class="similar-item" onclick="playMovie('${escapeHTML(m.id)}')">
+      <img src="${escapeHTML(moviePoster(m))}" alt="${escapeHTML(m.title)} poster" loading="lazy">
+      <p>${escapeHTML(m.title)}</p>
+    </div>
+  `).join("") : '<p class="muted">Add more movies to see recommendations.</p>';
+}
+
+function rotateLoadingMessage() {
+  const messages = [
+    "Popping the popcorn...",
+    "Finding your next favorite...",
+    "Dimming the theater lights...",
+    "Getting the big screen ready..."
+  ];
+  const target = $("loadingMessage");
+  if (target) target.textContent = messages[Math.floor(Math.random() * messages.length)];
 }
 
 function isOwner() {
@@ -655,6 +833,7 @@ function averageRating(id) {
 function movieCard(movie) {
   const id = String(movie.id);
   const saved = getLocalWatchlist().includes(id);
+  const favorite = getFavoriteIds().includes(id);
   const avg = averageRating(id);
   const count = ratings.filter(
     r => String(r.movie_id) === id
@@ -687,6 +866,10 @@ function movieCard(movie) {
         <button class="secondary"
           onclick="toggleWatchlist('${escapeHTML(id)}')">
           ${saved ? "♥ Saved" : "♡ My List"}
+        </button>
+        <button class="secondary favorite-btn ${favorite ? "is-favorite" : ""}"
+          onclick="toggleFavorite('${escapeHTML(id)}')">
+          ${favorite ? "❤️ Favorite" : "♡ Favorite"}
         </button>
       </div>
     </article>`;
@@ -918,6 +1101,7 @@ function renderHome() {
     .slice(0,8);
 
   renderRow("trendingMovies",trending);
+  renderFavorites();
 
   applyHomepageSettings();
 }
@@ -1188,6 +1372,7 @@ async function playMovie(id) {
   }
 
   currentMovie = movie;
+  playUISound("click");
 
   $("playerTitle").textContent = movie.title;
   $("playerDescription").textContent = movie.description || "";
@@ -1207,6 +1392,7 @@ async function playMovie(id) {
   );
 
   await loadMovieRating(movie);
+  showSimilarMovies(movie);
 
   const video = $("movieVideoPlayer");
   const saved = getProgress(movie);
@@ -1351,9 +1537,11 @@ async function submitRating(id) {
 // ============================================
 
 function showPage(page) {
+  playUISound("click");
   [
     "home",
     "watchlist",
+    "favorites",
     "family",
     "coming",
     "collections",
@@ -1367,6 +1555,7 @@ function showPage(page) {
   });
 
   if (page === "watchlist") loadWatchlist();
+  if (page === "favorites") renderFavorites();
   if (page === "collections") loadCollections();
   if (page === "account") renderAccount();
 
@@ -1389,7 +1578,9 @@ function showPage(page) {
 async function renderAccount() {
   if (!currentUser) {
     $("accountInfo").innerHTML = `
-      <h2>Sign In or Create an Account</h2>
+      <h2><span class="profile-avatar">${escapeHTML(getAvatar())}</span>Sign In or Create an Account</h2>
+      <p class="muted">Choose a profile avatar:</p>
+      ${renderAvatarPicker()}
 
       <label>Email</label>
       <input id="authEmail" type="email" placeholder="Your email">
@@ -1409,8 +1600,10 @@ async function renderAccount() {
     .maybeSingle();
 
   $("accountInfo").innerHTML = `
-    <h2>Welcome, ${escapeHTML(data?.display_name || currentUser.email)}</h2>
+    <h2><span class="profile-avatar">${escapeHTML(getAvatar())}</span>Welcome, ${escapeHTML(data?.display_name || currentUser.email)}</h2>
     <p class="muted">${escapeHTML(currentUser.email)}</p>
+    <p class="muted">Choose your profile avatar:</p>
+    ${renderAvatarPicker()}
 
     <label>Display Name</label>
     <input id="displayName"
@@ -1675,8 +1868,13 @@ async function renderOwner() {
 // ============================================
 
 async function init() {
-  if (SUPABASE_KEY.includes("PASTE_YOUR")) {
-    message("Add your existing Supabase Publishable Key in the code.");
+  createFloatingPopcorn();
+  setSoundButton();
+  rotateLoadingMessage();
+
+  if (SUPABASE_URL.includes("PASTE_YOUR") ||
+      SUPABASE_KEY.includes("PASTE_YOUR")) {
+    message("Add your existing Supabase settings in the code.");
     hideLoadingScreen();
     return;
   }
